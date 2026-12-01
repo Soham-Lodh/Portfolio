@@ -1,11 +1,10 @@
 /**
  * Projects loading placeholder.
  *
- * Every block below mirrors the measured anatomy of a loaded project card
- * (see scripts/measure-skeletons.mjs / skeleton-audit.json):
- *   padding 24px · badge 26.5px +16 · title 24px +12 · description 58.5px +16
- *   tags 20.5px +16 · footer 19.5px   →  ~257px card height at 1440/768/390px.
- * Keeping the same rhythm means loading → loaded does not resize the card row.
+ * Mirrors the measured anatomy of the redesigned project card: 24px padding,
+ * badge row, two-line title, three-line description, chips and a footer pinned
+ * to the bottom. Heights follow the measured loaded cards (300px at 1440/390,
+ * 322px at the narrower two-column widths) so loading never shifts the grid.
  */
 const Bar = ({ className }: { className: string }) => (
   <div className={`skeleton-bar ${className}`} />
@@ -14,38 +13,41 @@ const Bar = ({ className }: { className: string }) => (
 export const ProjectCardSkeleton = () => (
   <div
     data-project-skeleton=""
-    className="liquid-glass rounded-2xl p-6"
+    className="liquid-glass project-skeleton flex flex-col rounded-2xl p-6"
     aria-hidden="true"
   >
-    {/* Domain badge */}
-    <div className="mb-4">
-      <Bar className="h-[26.5px] w-[104px] rounded-full" />
+    {/* Domain badge + index */}
+    <div className="mb-5 flex items-center justify-between">
+      <Bar className="h-[26px] w-[112px] rounded-full" />
+      <Bar className="h-[10px] w-[16px]" />
     </div>
 
     {/* Title */}
-    <Bar className="mb-3 h-[24px] w-[78%]" />
+    <Bar className="mb-2 h-[27px] w-[78%]" />
 
-    {/* Description — three lines, matching the 58.5px real description box */}
-    <div className="mb-4 flex h-[58.5px] flex-col justify-between">
+    {/* Description — three lines */}
+    <div className="mb-4 flex h-[68px] flex-col justify-between">
       <Bar className="h-[13px] w-full" />
       <Bar className="h-[13px] w-full" />
       <Bar className="h-[13px] w-[58%]" />
     </div>
 
     {/* Technology chips */}
-    <div className="mb-4 flex h-[20.5px] flex-wrap gap-2 overflow-hidden">
-      <Bar className="h-[20.5px] w-[54px] rounded" />
-      <Bar className="h-[20.5px] w-[68px] rounded" />
-      <Bar className="h-[20.5px] w-[46px] rounded" />
+    <div className="flex h-[21px] flex-wrap gap-2 overflow-hidden">
+      <Bar className="h-[21px] w-[54px] rounded" />
+      <Bar className="h-[21px] w-[68px] rounded" />
+      <Bar className="h-[21px] w-[46px] rounded" />
     </div>
 
-    {/* Links + details affordance */}
-    <div className="flex h-[19.5px] items-center justify-between">
-      <div className="flex items-center gap-3">
-        <Bar className="h-[18px] w-[18px] rounded-full" />
-        <Bar className="h-[18px] w-[18px] rounded-full" />
+    {/* Links + details affordance, pinned to the bottom like the real card */}
+    <div className="mt-auto pt-5">
+      <div className="flex h-9 items-center justify-between border-t border-white/[0.07] pt-4">
+        <div className="flex items-center gap-2">
+          <Bar className="h-9 w-9 rounded-full" />
+          <Bar className="h-9 w-9 rounded-full" />
+        </div>
+        <Bar className="h-[14px] w-[62px]" />
       </div>
-      <Bar className="h-[14px] w-[62px]" />
     </div>
   </div>
 );

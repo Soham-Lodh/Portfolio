@@ -221,3 +221,88 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 0;
   }
 }
+
+/* ============= SPOTLIGHT CARDS ============= */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(160deg, rgba(22, 28, 56, 0.75), rgba(8, 12, 34, 0.92));
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.18s ease-out, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(0, 217, 255, 0.09), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 0;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(0, 217, 255, 0.6), transparent 62%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.spotlight-card:focus-within::before,
+.spotlight-card:focus-within::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover {
+    border-color: rgba(0, 217, 255, 0.22);
+    box-shadow: 0 24px 70px -40px rgba(0, 217, 255, 0.55);
+  }
+
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .spotlight-card {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card {
+    transform: none;
+  }
+}
+
+/* Skeleton height matches the measured project cards at each layout width. */
+.project-skeleton {
+  min-height: 300px;
+}
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .project-skeleton {
+    min-height: 322px;
+  }
+}
