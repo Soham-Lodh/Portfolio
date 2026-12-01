@@ -14,6 +14,7 @@ import {
 import { SiLeetcode } from "react-icons/si";
 import { motion, AnimatePresence } from "motion/react";
 import ParticleCanvas from "./components/ParticleCanvas";
+import CursorEffects from "./components/CursorEffects";
 import SkillSection from "./components/Skills";
 import { contactAPI } from "./api";
 import Projects from "./components/Projects";
@@ -958,6 +959,7 @@ export default function App() {
   return (
     <div className="relative isolate w-full bg-transparent">
       <ParticleCanvas />
+      <CursorEffects active={!showLoading} />
       <AnimatePresence>
         {showLoading && (
           <LoadingScreen onLoadingComplete={() => setShowLoading(false)} />

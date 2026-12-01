@@ -56,7 +56,7 @@ const ParticleCanvas: React.FC = () => {
       positions[i + 1] = radius * Math.sin(phi) * Math.sin(theta);
       positions[i + 2] = radius * Math.cos(phi);
 
-      const starTint = Math.random() > 0.72 ? 0xfef4e8 : 0xf55951;
+      const starTint = Math.random() > 0.72 ? 0xfef4e8 : 0x63d8ff;
       const color = new THREE.Color(starTint);
       const brightness = 0.45 + Math.random() * 0.35;
 
