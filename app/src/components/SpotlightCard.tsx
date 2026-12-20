@@ -3,6 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
+  reveal?: boolean;
 }
 
 /**
@@ -15,9 +16,23 @@ interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
 const SpotlightCard = ({
   children,
   className = "",
+  reveal = false,
   ...rest
 }: SpotlightCardProps) => {
   const ref = useRef<HTMLDivElement>(null);
+
+  // Opt in per section so the Education cards retain their own animation.
+  useEffect(() => {
+    const el = ref.current;
+    if (!reveal || !el || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      el.classList.add("has-entered");
+      observer.disconnect();
+    }, { threshold: 0.06 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reveal]);
 
   useEffect(() => {
     const el = ref.current;
@@ -42,6 +57,7 @@ const SpotlightCard = ({
     };
 
     const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || reduceMotion.matches) return;
       const rect = el.getBoundingClientRect();
       px = event.clientX - rect.left;
       py = event.clientY - rect.top;
@@ -51,6 +67,8 @@ const SpotlightCard = ({
     };
 
     const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
       el.style.setProperty("--rx", "0deg");
       el.style.setProperty("--ry", "0deg");
     };
@@ -67,7 +85,11 @@ const SpotlightCard = ({
   }, []);
 
   return (
-    <div ref={ref} className={`spotlight-card ${className}`} {...rest}>
+    <div
+      ref={ref}
+      className={`spotlight-card ${reveal ? "portfolio-card" : ""} ${className}`}
+      {...rest}
+    >
       {children}
     </div>
   );

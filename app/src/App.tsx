@@ -6,10 +6,8 @@ import {
   Github,
   Linkedin,
   Mail,
-  ExternalLink,
   Loader2,
   Check,
-  Award,
 } from "lucide-react";
 import { SiLeetcode } from "react-icons/si";
 import { motion, AnimatePresence } from "motion/react";
@@ -17,6 +15,7 @@ import ParticleCanvas from "./components/ParticleCanvas";
 import CursorEffects from "./components/CursorEffects";
 import SkillSection from "./components/Skills";
 import { contactAPI } from "./api";
+import SpotlightCard from "./components/SpotlightCard";
 import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
@@ -114,8 +113,8 @@ const CERTIFICATIONS = [
     url: "/GSSoC'25.jpg",
   },
   {
-    name: "Master Machine Learning for Data Science & Al",
-    issuer: "odebasics ",
+    name: "Master Machine Learning for Data Science & AI",
+    issuer: "Codebasics",
     year: "2026",
     url: "/Codebasics ML Course.jpg",
   },
@@ -184,7 +183,7 @@ const Navbar = () => {
           </span>
         </a>
         {/* Desktop Nav */}{" "}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-6 xl:gap-8">
           {" "}
           {NAV_LINKS.map((link) => (
             <a
@@ -207,7 +206,7 @@ const Navbar = () => {
           ))}{" "}
         </div>{" "}
         {/* CTA */}{" "}
-        <div className="hidden md:flex">
+        <div className="hidden lg:flex">
           {" "}
           <a
             href="#contact"
@@ -219,7 +218,8 @@ const Navbar = () => {
         </div>{" "}
         {/* Mobile Button */}{" "}
         <button
-          className="md:hidden"
+          className="grid h-11 w-11 place-items-center lg:hidden"
+          aria-expanded={isOpen}
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle menu"
         >
@@ -240,13 +240,14 @@ const Navbar = () => {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.3 }}
-            className="fixed top-0 left-0 w-full h-screen z-40 flex flex-col items-center justify-center gap-8"
+            className="fixed top-0 left-0 w-full h-dvh z-40 flex flex-col items-center justify-start overflow-y-auto gap-6 py-16 sm:gap-8 lg:hidden"
             style={{ backgroundColor: "var(--bg-deep)" }}
           >
             {" "}
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-4 right-4"
+              aria-label="Close menu"
+              className="absolute top-4 right-4 grid h-11 w-11 place-items-center"
             >
               {" "}
               <X size={28} className="text-text-light" />{" "}
@@ -264,7 +265,8 @@ const Navbar = () => {
             ))}{" "}
             <a
               href="#contact"
-              className="mt-8 bg-accent-red text-text-lightest px-8 py-3 rounded-lg text-lg font-semibold"
+              onClick={handleNavClick}
+              className="mt-3 bg-accent-red text-text-dark px-8 py-3 rounded-lg text-lg font-semibold"
             >
               {" "}
               Hire Me{" "}
@@ -594,40 +596,23 @@ const Certifications = () => {
       </motion.h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {CERTIFICATIONS.map((cert, index) => (
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ delay: index * 0.1 }}
-            whileHover={{
-              boxShadow: "-8px 8px 40px rgba(245,89,81,0.1)",
-            }}
-            className="liquid-glass p-6 rounded-lg"
-          >
-            <div className="flex items-start justify-between mb-4">
-              <div className="w-10 h-10 rounded-full bg-accent-red bg-opacity-10 flex items-center justify-center">
-                <Award size={20} className="text-accent-red" />
-              </div>
-              <span className="bg-accent-red bg-opacity-8 text-text-dark text-xs px-3 py-1 rounded-full font-semibold">
-                {cert.year}
-              </span>
-            </div>
-            <h3 className="text-lg font-bold text-text-lightest mb-1">
-              {cert.name}
-            </h3>
-            <p className="text-text-light text-sm mb-3">{cert.issuer}</p>
+        {CERTIFICATIONS.map((cert) => (
+          <SpotlightCard key={cert.url} reveal className="certificate-card">
             <a
               href={cert.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg liquid-glass text-sm font-medium text-text-light hover:text-accent-red transition-all duration-300 hover:scale-[1.02]"
+              className="flex h-full flex-col p-5 sm:p-6"
             >
-              Verify Certificate
-              <ExternalLink size={16} />
+              <div className="card-meta">
+                <span>{cert.issuer}</span>
+                <span className="card-separator" aria-hidden="true" />
+                <span className="card-index">{cert.year}</span>
+              </div>
+              <h3 className="card-heading mb-5 mt-4">{cert.name}</h3>
+              <span className="card-link mt-auto self-start">Verify Certificate</span>
             </a>
-          </motion.div>
+          </SpotlightCard>
         ))}
       </div>
     </section>

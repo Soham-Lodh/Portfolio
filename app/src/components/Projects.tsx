@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
-  ArrowUpRight,
   ExternalLink,
   Github,
   X,
@@ -76,7 +75,7 @@ const Projects = () => {
       <div
         role="group"
         aria-label="Filter projects by domain"
-        className="mb-10 flex flex-wrap gap-3"
+        className="mb-8 flex flex-wrap gap-2 sm:gap-3"
       >
         {DOMAINS.map((domain) => {
           const isActive =
@@ -91,7 +90,7 @@ const Projects = () => {
                 setSelectedDomain(domain === "All" ? null : domain)
               }
               aria-pressed={isActive}
-              className={`rounded-full border px-5 py-2 text-sm font-semibold transition-all duration-300 ${
+              className={`rounded-full border px-3 py-2.5 text-sm sm:px-5 font-semibold transition-all duration-300 ${
                 isActive
                   ? "border-accent-red bg-accent-red text-black shadow-[0_0_24px_rgba(0,217,255,0.35)]"
                   : "border-white/10 bg-white/[0.03] text-text-light hover:border-accent-red/40 hover:text-text-lightest"
@@ -105,7 +104,7 @@ const Projects = () => {
 
       {loading ? (
         <div
-          className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
           aria-busy="true"
           aria-live="polite"
         >
@@ -135,61 +134,57 @@ const Projects = () => {
           </p>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredProjects.map((project, index) => (
             <SpotlightCard
               key={project._id}
               data-project-card
-              className="group flex h-full flex-col rounded-2xl p-6"
+              reveal
+              className="flex h-full flex-col p-5 sm:p-6"
             >
-              <div className="mb-5 flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-red/25 bg-accent-red/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-red">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-accent-red"
-                    aria-hidden="true"
-                  />
-                  {project.domain}
-                </span>
-                <span className="font-mono text-[11px] tracking-[0.2em] text-text-light/35">
+              <div className="card-meta mb-5">
+                <span>{project.domain}</span>
+                <span className="card-separator" aria-hidden="true" />
+                <span className="card-index" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
               </div>
 
-              <h3 className="line-clamp-2 text-xl font-bold leading-snug text-text-lightest">
+              <h3 className="card-heading">
                 {project.title}
               </h3>
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-text-light">
+              <p className="mt-3 line-clamp-3 text-base leading-relaxed text-text-light">
                 {project.description}
               </p>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
                 {project.technologies.slice(0, 3).map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-md border border-white/[0.06] bg-white/[0.04] px-2 py-0.5 text-[11px] text-text-light"
+                    className="rounded-md border border-white/[0.06] bg-white/[0.04] px-2 py-0.5 text-xs text-text-light"
                   >
                     {tech}
                   </span>
                 ))}
                 {project.technologies.length > 3 && (
-                  <span className="rounded-md border border-white/[0.06] bg-white/[0.02] px-2 py-0.5 text-[11px] text-text-light/70">
+                  <span className="rounded-md border border-white/[0.06] bg-white/[0.02] px-2 py-0.5 text-xs text-text-light">
                     +{project.technologies.length - 3}
                   </span>
                 )}
               </div>
 
-              <div className="mt-auto pt-5">
-                <div className="flex items-center justify-between border-t border-white/[0.07] pt-4">
-                  <div className="flex items-center gap-2">
+              <div className="mt-5 border-t border-white/10 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-4">
                     {project.githubLink && (
                       <a
                         href={project.githubLink}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${project.title} source code on GitHub`}
-                        className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.08] bg-white/[0.03] text-text-light transition-colors hover:border-accent-red/40 hover:text-accent-red"
+                        className="card-link"
                       >
-                        <Github className="h-4 w-4" aria-hidden="true" />
+                        GitHub
                       </a>
                     )}
                     {project.liveLink && (
@@ -198,9 +193,9 @@ const Projects = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${project.title} live site`}
-                        className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.08] bg-white/[0.03] text-text-light transition-colors hover:border-accent-red/40 hover:text-accent-red"
+                        className="card-link"
                       >
-                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                        Live demo
                       </a>
                     )}
                   </div>
@@ -208,13 +203,11 @@ const Projects = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedProject(project)}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-red"
+                    aria-label={`Details for ${project.title}`}
+                    aria-haspopup="dialog"
+                    className="card-details"
                   >
                     Details
-                    <ArrowUpRight
-                      className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
                   </button>
                 </div>
               </div>
@@ -232,7 +225,7 @@ const Projects = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+            className="fixed inset-0 z-[5100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
           >
             <motion.div
               role="dialog"
@@ -243,7 +236,7 @@ const Projects = () => {
               exit={{ opacity: 0, y: 24, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 260, damping: 26 }}
               onClick={(event) => event.stopPropagation()}
-              className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-white/10 bg-[#0b1027] p-6 shadow-2xl sm:rounded-2xl sm:p-8"
+              className="relative max-h-[88dvh] overscroll-contain w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-white/10 bg-[#0b1027] p-6 shadow-2xl sm:rounded-2xl sm:p-8"
             >
               <button
                 type="button"

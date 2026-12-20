@@ -296,14 +296,14 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Skeleton height matches the measured project cards at each layout width. */
+/* Approximate loaded card height while the projects API resolves. */
 .project-skeleton {
-  min-height: 300px;
+  min-height: 304px;
 }
 
-@media (min-width: 768px) and (max-width: 1199.98px) {
+@media (min-width: 640px) {
   .project-skeleton {
-    min-height: 322px;
+    min-height: 340px;
   }
 }
 
@@ -340,6 +340,168 @@ h1, h2, h3, h4, h5, h6 {
   @media (hover: hover) and (pointer: fine) {
     .academic:hover {
       transform: perspective(1100px) translateY(-5px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    }
+  }
+}
+
+/* Text-led cards share the existing pointer spotlight and tilt. */
+.portfolio-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: 20px;
+  border-color: rgb(155 202 255 / 15%);
+  background:
+    radial-gradient(ellipse at 0 0, rgb(0 217 255 / 10%), transparent 68%),
+    linear-gradient(145deg, #141d3c, #0b1029 76%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 5%), 0 14px 34px -20px rgb(0 0 0 / 60%);
+}
+
+.card-meta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--accent-red);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.card-separator {
+  flex: 1 0 16px;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(0 217 255 / 50%), rgb(176 190 197 / 12%));
+  transform-origin: left;
+}
+
+.card-index {
+  flex: none;
+  font: 500 13px/1.4 ui-monospace, monospace;
+  letter-spacing: .06em;
+  color: var(--text-light);
+}
+
+.card-heading {
+  font-size: clamp(21px, 1.8vw, 25px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.card-link, .card-details {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-link {
+  color: var(--text-light);
+}
+
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 7px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.card-details {
+  padding-inline: 18px;
+  color: var(--accent-red);
+  border-radius: 999px;
+  border: 1px solid rgb(0 217 255 / 28%);
+  background: rgb(0 217 255 / 6%);
+}
+
+.certificate-card {
+  background:
+    linear-gradient(100deg, rgb(0 217 255 / 7%), transparent 48%),
+    linear-gradient(155deg, #141b39, #0b1029);
+}
+
+.certificate-card .card-link,
+.card-link:is(:hover, :focus-visible) {
+  color: var(--accent-red);
+}
+
+.certificate-card:is(:hover, :focus-within) .card-link::after,
+.card-link:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+.card-details:is(:hover, :focus-visible) {
+  background: var(--accent-red);
+  color: var(--bg-deep);
+}
+
+.portfolio-card:focus-within {
+  border-color: var(--accent-red);
+}
+
+.portfolio-card :focus-visible {
+  outline: 2px solid var(--accent-red);
+  outline-offset: 3px;
+}
+
+.certificate-card > a:focus-visible {
+  outline-offset: -4px;
+  border-radius: inherit;
+}
+
+/* Entrance uses translate so it never competes with the pointer transform. */
+@keyframes card-enter {
+  from { opacity: 0; translate: var(--entry-x, 0) 24px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes card-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-card.has-entered {
+    animation: card-enter .6s cubic-bezier(.22, 1, .36, 1) var(--delay, 0ms) backwards;
+  }
+
+  .has-entered .card-separator {
+    animation: card-draw .75s cubic-bezier(.22, 1, .36, 1) calc(var(--delay, 0ms) + 120ms) backwards;
+  }
+
+  .portfolio-card.has-entered:focus-within {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+
+  .card-link::after { transition: transform .3s ease; }
+  .card-details, .card-link { transition: color .25s, background-color .25s; }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    [data-project-card]:nth-child(even) { --delay: 80ms; }
+  }
+
+  @media (min-width: 768px) {
+    .certificate-card:nth-child(even) { --delay: 80ms; }
+  }
+
+  @media (min-width: 1024px) {
+    .role-card { --entry-x: 24px; }
+    .role-card.from-right { --entry-x: -24px; }
+    [data-project-card]:nth-child(3n + 2) { --delay: 75ms; }
+    [data-project-card]:nth-child(3n) { --delay: 150ms; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .portfolio-card:hover {
+      transform: perspective(1100px) translateY(-5px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      border-color: rgb(0 217 255 / 38%);
+      box-shadow: 0 22px 46px -22px rgb(0 0 0 / 70%), 0 8px 38px -24px rgb(0 217 255 / 55%);
     }
   }
 }
