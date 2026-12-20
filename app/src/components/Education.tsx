@@ -1,5 +1,5 @@
-import { motion } from "motion/react";
-import { GraduationCap } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { BookOpen, GraduationCap, School } from "lucide-react";
 import SpotlightCard from "./SpotlightCard";
 
 export interface EducationItem {
@@ -13,23 +13,45 @@ export interface EducationItem {
 const RING_RADIUS = 26;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-const ScoreRing = ({ value, id }: { value: number; id: string }) => {
+const ScoreRing = ({
+  value,
+  id,
+  score,
+  unit,
+}: {
+  value: number;
+  id: string;
+  score: string;
+  unit: string;
+}) => {
+  const reduced = useReducedMotion();
   const clamped = Math.max(0, Math.min(1, value));
 
   return (
     <div
-      className="relative grid h-[68px] w-[68px] shrink-0 place-items-center"
+      className="relative grid h-36 w-36 shrink-0 place-items-center"
       role="img"
-      aria-label={`${Math.round(clamped * 100)} percent score`}
+      aria-label={`${score} ${unit}`}
     >
       <svg viewBox="0 0 68 68" className="h-full w-full -rotate-90">
+        <circle
+          cx="34"
+          cy="34"
+          r="31"
+          fill="none"
+          stroke="#7bf1ff"
+          opacity=".42"
+          strokeWidth="2"
+          pathLength="100"
+          strokeDasharray=".22 1.78"
+        />
         <circle
           cx="34"
           cy="34"
           r={RING_RADIUS}
           fill="none"
           stroke="rgba(255,255,255,0.08)"
-          strokeWidth="4"
+          strokeWidth="2"
         />
         <motion.circle
           cx="34"
@@ -37,15 +59,16 @@ const ScoreRing = ({ value, id }: { value: number; id: string }) => {
           r={RING_RADIUS}
           fill="none"
           stroke={`url(#${id})`}
-          strokeWidth="4"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeDasharray={RING_CIRCUMFERENCE}
-          initial={{ strokeDashoffset: RING_CIRCUMFERENCE }}
+          initial={reduced ? false : { strokeDashoffset: RING_CIRCUMFERENCE }}
+          strokeDashoffset={RING_CIRCUMFERENCE * (1 - clamped)}
           whileInView={{
             strokeDashoffset: RING_CIRCUMFERENCE * (1 - clamped),
           }}
           viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: reduced ? 0 : 1.2, ease: [0.22, 1, 0.36, 1] }}
         />
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
@@ -54,8 +77,13 @@ const ScoreRing = ({ value, id }: { value: number; id: string }) => {
           </linearGradient>
         </defs>
       </svg>
-      <span className="absolute text-[11px] font-semibold text-text-lightest">
-        {Math.round(clamped * 100)}%
+      <span className="absolute text-center">
+        <strong className="block text-[24px] leading-tight tracking-tight text-text-lightest">
+          {score}
+        </strong>
+        <span className="text-xs font-semibold uppercase tracking-widest text-accent-red">
+          {unit}
+        </span>
       </span>
     </div>
   );
@@ -90,50 +118,44 @@ const Education = ({ items }: { items: EducationItem[] }) => {
         The academic foundation behind the engineering.
       </p>
 
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="card-grid grid gap-5 md:grid-cols-3">
         {items.map((education, index) => {
           const hasCgpa = typeof education.cgpa === "number";
           const score = hasCgpa
             ? (education.cgpa as number) / 10
             : (education.percentage ?? 0) / 100;
 
+          const Icon = hasCgpa
+            ? GraduationCap
+            : index === 1
+              ? School
+              : BookOpen;
+
           return (
             <SpotlightCard
               key={education.institution}
-              className="flex h-full flex-col rounded-2xl p-6"
+              className="academic flex h-full flex-col items-center rounded-2xl p-5 text-center lg:p-7"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div
-                  className="grid h-11 w-11 place-items-center rounded-xl border border-accent-red/25 bg-accent-red/10 text-accent-red"
-                  aria-hidden="true"
-                >
-                  <GraduationCap className="h-5 w-5" />
-                </div>
-                <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-text-light/70">
+              <div className="mb-4 flex w-full items-center justify-between text-accent-red">
+                <Icon size={24} aria-hidden="true" />
+                <span className="font-mono text-sm tracking-wider text-text-light">
                   {education.year}
                 </span>
               </div>
-
-              <h3 className="mt-5 text-lg font-bold leading-snug text-text-lightest">
+              <ScoreRing
+                value={score}
+                id={`education-ring-${index}`}
+                score={
+                  hasCgpa ? String(education.cgpa) : `${education.percentage}%`
+                }
+                unit={hasCgpa ? "CGPA / 10" : "Score"}
+              />
+              <h3 className="mt-5 text-[19px] font-bold leading-tight">
                 {education.institution}
               </h3>
-              <p className="mt-1 text-sm text-text-light">{education.degree}</p>
-
-              <div className="mt-auto flex items-end justify-between gap-4 pt-6">
-                <div>
-                  <p className="text-3xl font-bold leading-none text-text-lightest">
-                    {hasCgpa ? education.cgpa : education.percentage}
-                    <span className="ml-1 text-sm font-medium text-text-light/50">
-                      {hasCgpa ? "/10" : "%"}
-                    </span>
-                  </p>
-                  <p className="mt-2 text-[10px] uppercase tracking-[0.22em] text-text-light/45">
-                    {hasCgpa ? "CGPA" : "Percentage"}
-                  </p>
-                </div>
-
-                <ScoreRing value={score} id={`education-ring-${index}`} />
-              </div>
+              <p className="mt-2 max-w-[32ch] text-base leading-relaxed text-text-light">
+                {education.degree}
+              </p>
             </SpotlightCard>
           );
         })}

@@ -25,7 +25,15 @@ const SpotlightCard = ({
 
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!finePointer.matches || reduceMotion.matches) return;
+    const reveal = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.classList.add("in-view");
+        reveal.disconnect();
+      },
+      { threshold: 0.06 },
+    );
+    reveal.observe(el);
 
     let frame = 0;
     let px = 0;
@@ -37,11 +45,20 @@ const SpotlightCard = ({
       frame = 0;
       el.style.setProperty("--mx", `${px}px`);
       el.style.setProperty("--my", `${py}px`);
-      el.style.setProperty("--rx", `${((0.5 - py / height) * 4).toFixed(2)}deg`);
+      el.style.setProperty(
+        "--rx",
+        `${((0.5 - py / height) * 4).toFixed(2)}deg`,
+      );
       el.style.setProperty("--ry", `${((px / width - 0.5) * 4).toFixed(2)}deg`);
     };
 
     const onMove = (event: PointerEvent) => {
+      if (
+        event.pointerType === "touch" ||
+        !finePointer.matches ||
+        reduceMotion.matches
+      )
+        return;
       const rect = el.getBoundingClientRect();
       px = event.clientX - rect.left;
       py = event.clientY - rect.top;
@@ -51,6 +68,8 @@ const SpotlightCard = ({
     };
 
     const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
       el.style.setProperty("--rx", "0deg");
       el.style.setProperty("--ry", "0deg");
     };
@@ -59,7 +78,8 @@ const SpotlightCard = ({
     el.addEventListener("pointerleave", reset);
     el.addEventListener("focusout", reset);
     return () => {
-      if (frame) cancelAnimationFrame(frame);
+      reveal.disconnect();
+      cancelAnimationFrame(frame);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", reset);
       el.removeEventListener("focusout", reset);
