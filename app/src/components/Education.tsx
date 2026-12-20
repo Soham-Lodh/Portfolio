@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { BookOpen, GraduationCap, School } from "lucide-react";
 import SpotlightCard from "./SpotlightCard";
@@ -91,6 +92,21 @@ const ScoreRing = ({
 
 // ============= EDUCATION SECTION =============
 const Education = ({ items }: { items: EducationItem[] }) => {
+  const grid = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!grid.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("in-view");
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.06 });
+    grid.current.querySelectorAll(".academic").forEach(card => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
       id="education"
@@ -118,7 +134,7 @@ const Education = ({ items }: { items: EducationItem[] }) => {
         The academic foundation behind the engineering.
       </p>
 
-      <div className="card-grid grid gap-5 md:grid-cols-3">
+      <div ref={grid} className="grid gap-5 md:grid-cols-3">
         {items.map((education, index) => {
           const hasCgpa = typeof education.cgpa === "number";
           const score = hasCgpa

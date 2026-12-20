@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { motion } from "motion/react";
-import { Code2, GitBranch, MapPin } from "lucide-react";
+import { Briefcase, MapPin } from "lucide-react";
 import SpotlightCard from "./SpotlightCard";
 
 export interface ExperienceItem {
@@ -18,11 +18,7 @@ export interface ExperienceItem {
  * eases towards it on every frame. The loop only runs while the section is on
  * screen and writes a single transform.
  */
-const TimelineDot = ({
-  trackRef,
-}: {
-  trackRef: RefObject<HTMLDivElement | null>;
-}) => {
+const TimelineDot = ({ trackRef }: { trackRef: RefObject<HTMLDivElement | null> }) => {
   const dotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -90,11 +86,11 @@ const TimelineDot = ({
     <div
       ref={dotRef}
       aria-hidden="true"
-      className="pointer-events-none absolute left-1/2 top-0 z-10 hidden h-3 w-3 rounded-full bg-accent-red will-change-transform lg:block"
+      className="pointer-events-none absolute left-1/2 top-0 z-10 hidden h-3 w-3 rounded-full bg-accent-red will-change-transform md:block"
       style={{
         transform: "translate(-50%, 0)",
         boxShadow:
-          "0 0 0 4px rgba(0,217,255,0.15), 0 0 20px rgba(0,217,255,0.7), 0 0 40px rgba(0,217,255,0.3)",
+          "0 0 0 4px rgba(245,89,81,0.15), 0 0 20px rgba(245,89,81,0.7), 0 0 40px rgba(245,89,81,0.3)",
       }}
     />
   );
@@ -190,12 +186,12 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
       <div ref={trackRef} className="relative mt-4">
         <div
           aria-hidden="true"
-          className="absolute bottom-2 left-[13px] top-2 w-px bg-white/10 lg:left-1/2 lg:-translate-x-1/2"
+          className="absolute bottom-2 left-[13px] top-2 w-px bg-white/10 md:left-1/2 md:-translate-x-1/2"
         />
         <div
           ref={fillRef}
           aria-hidden="true"
-          className="absolute bottom-2 left-[13px] top-2 w-px origin-top bg-gradient-to-b from-accent-red via-accent-red/70 to-accent-red/10 lg:left-1/2 lg:-translate-x-1/2"
+          className="absolute bottom-2 left-[13px] top-2 w-px origin-top bg-gradient-to-b from-accent-red via-accent-red/70 to-accent-red/10 md:left-1/2 md:-translate-x-1/2"
           style={{ transform: "scaleY(0)" }}
         />
 
@@ -205,65 +201,62 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
           {items.map((experience, index) => {
             const isCurrent = /present/i.test(experience.period);
             const onRight = index % 2 === 1;
-            const Icon = /open source/i.test(experience.role)
-              ? GitBranch
-              : Code2;
 
             return (
               <div
                 key={`${experience.company}-${experience.period}`}
-                className="relative pl-7 sm:pl-10 lg:grid lg:grid-cols-2 lg:gap-20 lg:pl-0"
+                className="relative pl-10 md:grid md:grid-cols-2 md:gap-16 md:pl-0"
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute left-[13px] top-1.5 lg:top-8 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-accent-red bg-bg-deep lg:left-1/2"
-                />
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true }}
-                  className={`mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 lg:sticky lg:top-24 lg:self-start lg:row-start-1 lg:mb-0 lg:block lg:pt-5 ${onRight ? "lg:col-start-1 lg:text-right" : "lg:col-start-2"}`}
-                >
-                  <p className="text-base font-bold text-accent-red lg:text-[22px]">
-                    {experience.period}
-                  </p>
-                  <p className="inline-flex items-center gap-1.5 text-sm text-text-light lg:mt-2">
-                    <MapPin size={14} aria-hidden="true" />{" "}
-                    {experience.location}
-                  </p>
-                </motion.div>
-                <div
-                  className={`min-w-0 lg:row-start-1 ${onRight ? "lg:col-start-2" : "lg:col-start-1"}`}
-                >
-                  <SpotlightCard className="work-card rounded-2xl p-5 sm:p-7">
-                    <div className="mb-5 flex items-center justify-between">
-                      <span className="grid h-11 w-11 place-items-center rounded-xl border border-accent-red/25 bg-accent-red/10 text-accent-red">
-                        <Icon size={23} aria-hidden="true" />
-                      </span>
-                      {isCurrent && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-red/25 bg-accent-red/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-red">
-                          <span className="relative flex h-1.5 w-1.5">
-                            <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-accent-red opacity-70" />
-                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-red" />
+                <div className={onRight ? "md:col-start-2" : ""}>
+                  <SpotlightCard className="rounded-2xl p-6 md:p-7">
+                    <div className="flex items-start gap-4">
+                      <div
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-accent-red/25 bg-accent-red/10 text-accent-red"
+                        aria-hidden="true"
+                      >
+                        <Briefcase className="h-5 w-5" />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <h3 className="text-lg font-bold leading-snug text-text-lightest md:text-xl">
+                            {experience.role}
+                          </h3>
+                          {isCurrent && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-red/25 bg-accent-red/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-red">
+                              <span className="relative flex h-1.5 w-1.5">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-red opacity-70" />
+                                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-red" />
+                              </span>
+                              Current
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-sm font-semibold text-accent-red">
+                          {experience.company}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-light/60">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="h-3 w-3" aria-hidden="true" />
+                            {experience.location}
                           </span>
-                          Current
-                        </span>
-                      )}
+                          <span
+                            className="h-1 w-1 rounded-full bg-text-light/30"
+                            aria-hidden="true"
+                          />
+                          <span>{experience.period}</span>
+                        </div>
+                      </div>
                     </div>
-                    <h3 className="text-[21px] font-bold leading-tight sm:text-[24px]">
-                      {experience.role}
-                    </h3>
-                    <p className="mt-2 text-base font-semibold text-accent-red">
-                      {experience.company}
-                    </p>
-                    <ul className="mt-5 space-y-3 border-t border-white/10 pt-5">
+
+                    <ul className="mt-5 space-y-2.5">
                       {experience.bullets.map((bullet) => (
                         <li
                           key={bullet}
-                          className="flex gap-3 text-base leading-relaxed text-text-light"
+                          className="flex gap-3 text-sm leading-relaxed text-text-light"
                         >
                           <span
-                            className="mt-[9px] h-1.5 w-1.5 shrink-0 rotate-45 bg-accent-red/70"
+                            className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-accent-red/70"
                             aria-hidden="true"
                           />
                           <span>{bullet}</span>
@@ -275,7 +268,7 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
                       {experience.tech.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 text-xs text-text-light"
+                          className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 text-[11px] text-text-light"
                         >
                           {tech}
                         </span>

@@ -1,4 +1,11 @@
-// Reserve the same illustration and content space while the API loads.
+/**
+ * Projects loading placeholder.
+ *
+ * Mirrors the measured anatomy of the redesigned project card: 24px padding,
+ * badge row, two-line title, three-line description, chips and a footer pinned
+ * to the bottom. Heights follow the measured loaded cards (300px at 1440/390,
+ * 322px at the narrower two-column widths) so loading never shifts the grid.
+ */
 const Bar = ({ className }: { className: string }) => (
   <div className={`skeleton-bar ${className}`} />
 );
@@ -6,10 +13,14 @@ const Bar = ({ className }: { className: string }) => (
 export const ProjectCardSkeleton = () => (
   <div
     data-project-skeleton=""
-    className="spotlight-card project-skeleton flex flex-col rounded-2xl p-6"
+    className="liquid-glass project-skeleton flex flex-col rounded-2xl p-6"
     aria-hidden="true"
   >
-    <div className="project-cover skeleton-bar" />
+    {/* Domain badge + index */}
+    <div className="mb-5 flex items-center justify-between">
+      <Bar className="h-[26px] w-[112px] rounded-full" />
+      <Bar className="h-[10px] w-[16px]" />
+    </div>
 
     {/* Title */}
     <Bar className="mb-2 h-[27px] w-[78%]" />
