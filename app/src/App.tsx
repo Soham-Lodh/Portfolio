@@ -149,8 +149,7 @@ const Navbar = () => {
             href="#contact"
             className="px-5 py-2 rounded-full text-accent text-sm font-medium border border-accent/35 hover:bg-accent hover:text-obsidian transition-all duration-200"
           >
-            {" "}
-            Hire Me{" "}
+            Connect with Me
           </a>{" "}
         </div>{" "}
         {/* Mobile Button */}{" "}
@@ -196,8 +195,7 @@ const Navbar = () => {
               onClick={handleNavClick}
               className="mt-3 bg-accent text-obsidian px-8 py-3 rounded-lg text-lg font-semibold"
             >
-              {" "}
-              Hire Me{" "}
+              Connect with Me
             </a>{" "}
           </motion.div>
         )}{" "}

@@ -11,7 +11,7 @@ const strokes = [
     clip: "url(#initial-s)",
     width: 18,
     start: 0,
-    end: 1500,
+    end: 860,
     turns: [0, 0.3, 0.65, 1],
   },
   {
@@ -19,8 +19,8 @@ const strokes = [
     d: "M41 55 C31 60 23.5 68 24 77 C24.7 99 55 94.5 60.3 75 C64.8 59 55.7 49.6 42.5 55",
     clip: "url(#o-loop)",
     width: 17,
-    start: 1700,
-    end: 2450,
+    start: 970,
+    end: 1400,
     turns: [0, 0.5, 1],
   },
   {
@@ -28,21 +28,21 @@ const strokes = [
     d: "M42.5 55 C36.2 58.5 43 75 61 73.4 C80 71.7 84.7 34 82 5.3 C84.8 35 79.6 63 77.2 83 C78.5 62 84 49 96 49 C110 49 100 78.5 111.5 77 C118.5 76 124 50 140.8 43.8 C145.3 62.5 146 81.8 131.8 82.1 C114.1 82.6 117.2 53.8 140.8 43.8 C142.7 52.5 141.5 70.6 148.5 71.6 C157 73.2 166.7 64 167.2 53.5",
     clip: "url(#before-m)",
     width: 16.8,
-    start: 2450,
-    end: 5400,
+    start: 1400,
+    end: 3090,
     turns: [0, 0.234, 0.4, 0.493, 0.568, 0.664, 0.76, 0.874, 1],
   },
   {
     // Final m and exit stroke
     d: "M153.7 39.6 C171 41.5 172.2 53.9 173 71.2 C172.7 54 170.7 44 181.5 31.3 C199 14 201.7 40 203 63.4 C202.2 47.2 197.8 23.1 215.2 21.6 C230 20.4 218.5 80.2 237.4 49.8",
     width: 18,
-    start: 5550,
-    end: 7000,
+    start: 3170,
+    end: 4000,
     turns: [0, 0.174, 0.38, 0.571, 0.774, 0.93, 1],
   },
 ];
 
-const finishDuration = 3000;
+const finishDuration = 2000;
 const glow = (radius: number, alpha: number) =>
   `drop-shadow(0 0 ${radius}px oklch(var(--periwinkle) / ${alpha}))`;
 
@@ -158,13 +158,6 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       ref={wrapper}
       className="signature-intro fixed inset-0 z-[9999] bg-obsidian flex items-center justify-center overflow-hidden"
     >
-      <button
-        type="button"
-        className="absolute bottom-6 right-6 z-10 min-h-11 rounded-full border border-silver/20 bg-graphite/60 px-5 text-sm text-silver transition-colors hover:border-accent/50 hover:text-pearl"
-        onClick={onLoadingComplete}
-      >
-        Skip intro
-      </button>
       <svg
         aria-hidden="true"
         viewBox="0 0 695 359"
