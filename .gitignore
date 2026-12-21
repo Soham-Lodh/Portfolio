@@ -67,8 +67,7 @@ uploads/
 # Render
 .render/
 
-# MongoDB Local Data
-data/
+
 
 # Frontend Build
 frontend/dist/
