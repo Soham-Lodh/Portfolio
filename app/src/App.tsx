@@ -15,112 +15,32 @@ import { motion, AnimatePresence } from "motion/react";
 import CursorEffects from "./components/CursorEffects";
 import SkillSection from "./components/Skills";
 import { contactAPI, type Project } from "./api";
-import SpotlightCard from "./components/SpotlightCard";
 import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
 import "../index.css";
 import { signaturePath } from "./signature";
 import LoadingScreen from "./components/LoadingScreen";
+import Certifications from "./components/Certifications";
+import {
+  NAV_LINKS,
+  EXPERIENCE,
+  EDUCATION,
+  CONTACT_LINKS,
+  SOCIAL_LINKS,
+} from "./data/portfolio";
 
 const ParticleCanvas = React.lazy(() => import("./components/ParticleCanvas"));
 
-interface NavLink {
-  label: string;
-  href: string;
-}
-
-const NAV_LINKS: NavLink[] = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Education", href: "#education" },
-  { label: "Certifications", href: "#certifications" },
-  { label: "Contact", href: "#contact" },
-];
-
-const EXPERIENCE = [
-  {
-    role: "Technical Member – Web Development",
-    company: "Coding Ninjas KIIT Chapter",
-    location: "Bhubaneswar, India",
-    period: "Aug 2025 – Present",
-    bullets: [
-      "Engineered a full-stack event management platform (Next.js + Hono + Prisma + MongoDB) enabling participant registration, JWT-authenticated judge workflows, live audience voting, and real-time leaderboard aggregating judge and audience scores simultaneously",
-      "Implemented a secure quiz platform with tab-switch detection, session tracking, and timed execution, dynamically serving randomized question sets from a MongoDB-backed question bank",
-      "Designed and developed a Project Management System (Next.js + NextAuth + MongoDB) supporting Admin, Domain Lead, Project Lead, and Member roles with project lifecycle management, membership workflows, and announcement systems",
-      "Built scalable REST APIs and responsive interfaces supporting concurrent multi-user interactions across all platforms",
-    ],
-    tech: ["Next.js", "Hono", "Prisma", "MongoDB", "TypeScript", "NextAuth"],
-  },
-  {
-    role: "Open Source Contributor",
-    company: "GirlScript Summer of Code",
-    location: "Remote",
-    period: "Jul 2025 – Oct 2025",
-    bullets: [
-      "Engineered secure authentication modules integrating OTP login, JWT sessions, Google OAuth, and password recovery workflows using React and Express",
-      "Diagnosed and resolved production-level issues; contributed backend improvements adopted into the main codebase",
-      "Collaborated with distributed contributors using Git branching workflows and pull request reviews",
-    ],
-    tech: ["React", "Express", "JWT", "OAuth", "Git"],
-  },
-];
-
-const EDUCATION = [
-  {
-    institution: "KIIT University",
-    degree: "B.Tech, Computer Science Engineering (AI & ML)",
-    year: "2024 – 2028",
-    cgpa: 9.31,
-  },
-  {
-    institution: "Aditya Academy Senior Secondary",
-    degree: "Class XII (CBSE)",
-    year: "2024",
-    percentage: 85,
-  },
-  {
-    institution: "Aditya Academy",
-    degree: "Class X (CBSE)",
-    year: "2022",
-    percentage: 85.66,
-  },
-];
-
-const CERTIFICATIONS = [
-  {
-    name: "Classify Images with TensorFlow on Google Cloud",
-    issuer: "Google",
-    year: "2025",
-    url: "/classify-images-with-tensorflow-on-google-cloud.png",
-  },
-  {
-    name: "DSA in Python",
-    issuer: "NPTEL",
-    year: "2025",
-    url: "/Programming, Data Structures And Algorithms Using Python.pdf",
-  },
-  {
-    name: "Postman API Student Expert",
-    issuer: "Postman",
-    year: "2025",
-    url: "./Postman - Postman API Fundamentals Student Expert.jpg",
-  },
-  {
-    name: "GirlScript Summer of Code",
-    issuer: "Open Source Contributor",
-    year: "2025",
-    url: "/GSSoC'25.jpg",
-  },
-  {
-    name: "Master Machine Learning for Data Science & AI",
-    issuer: "Codebasics",
-    year: "2026",
-    url: "/Codebasics ML Course.jpg",
-  },
-];
+const CONTACT_ICONS: Record<
+  string,
+  React.ComponentType<{ size?: number | string; className?: string }>
+> = {
+  Email: Mail,
+  GitHub: Github,
+  LinkedIn: Linkedin,
+  LeetCode: SiLeetcode,
+};
 
 function Signature() {
   return (
@@ -339,30 +259,20 @@ const Hero = () => {
           variants={itemVariants}
           className="flex gap-4 justify-center"
         >
-          <a
-            href="https://github.com/Soham-Lodh"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="social-link liquid-glass"
-          >
-            <Github size={20} aria-label="GitHub" />
-          </a>
-          <a
-            href="https://linkedin.com/in/soham-lodh"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="social-link liquid-glass"
-          >
-            <Linkedin size={20} aria-label="LinkedIn" />
-          </a>
-          <a
-            href="https://leetcode.com/u/sohamlodh/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="social-link liquid-glass"
-          >
-            <SiLeetcode size={20} aria-label="LeetCode" />
-          </a>
+          {SOCIAL_LINKS.map((link) => {
+            const Icon = CONTACT_ICONS[link.label];
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-link liquid-glass"
+              >
+                <Icon size={20} />
+              </a>
+            );
+          })}
         </motion.div>
       </motion.div>
     </section>
@@ -530,55 +440,6 @@ const About = () => {
 // Skills Section
 const Skills = () => <SkillSection />;
 
-// Certifications Section
-const Certifications = () => {
-  return (
-    <section
-      id="certifications"
-      className="py-20 md:py-32 px-4 md:px-8 max-w-7xl mx-auto bg-transparent"
-    >
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        className="text-xs text-accent uppercase tracking-widest font-semibold mb-4"
-      >
-        // CREDENTIALS
-      </motion.div>
-
-      <motion.h2
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
-        className="text-4xl md:text-5xl font-bold text-pearl mb-12"
-      >
-        Certifications
-      </motion.h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {CERTIFICATIONS.map((cert) => (
-          <SpotlightCard key={cert.url} reveal className="certificate-card">
-            <a
-              href={cert.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-full flex-col"
-            >
-              <div className="card-meta">
-                <span>{cert.issuer}</span>
-                <span className="card-separator" aria-hidden="true" />
-                <span className="card-index">{cert.year}</span>
-              </div>
-              <h3 className="card-heading mb-5 mt-4">{cert.name}</h3>
-              <span className="card-link mt-auto self-start">Verify Certificate</span>
-            </a>
-          </SpotlightCard>
-        ))}
-      </div>
-    </section>
-  );
-};
-
 // Contact Section
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -655,54 +516,32 @@ const Contact = () => {
           </motion.p>
 
           <div className="space-y-4">
-            {[
-              {
-                icon: Mail,
-                label: "Email",
-                value: "sohamlodh06@gmail.com",
-                href: "mailto:",
-              },
-              {
-                icon: Github,
-                label: "GitHub",
-                value: "github.com/Soham-Lodh",
-                href: "https://github.com/Soham-Lodh",
-              },
-              {
-                icon: Linkedin,
-                label: "LinkedIn",
-                value: "linkedin.com/in/soham-lodh",
-                href: "https://linkedin.com/in/soham-lodh",
-              },
-              {
-                icon: SiLeetcode,
-                label: "LeetCode",
-                value: "leetcode.com/u/sohamlodh",
-                href: "https://leetcode.com/u/sohamlodh/",
-              },
-            ].map(({ icon: Icon, label, value, href }, i) => (
-              <motion.a
-                key={label}
-                href={href === "mailto:" ? `${href}${value}` : href}
-                target={href !== "mailto:" ? "_blank" : undefined}
-                rel={href !== "mailto:" ? "noopener noreferrer" : undefined}
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ delay: i * 0.1 }}
-                className="flex items-center gap-4 group"
-              >
-                <div className="liquid-glass shrink-0 w-9 h-9 rounded-full flex items-center justify-center group-hover:text-accent transition-colors">
-                  <Icon
-                    size={18}
-                    className="text-silver group-hover:text-accent"
-                  />
-                </div>
-                <span className="min-w-0 break-words text-silver group-hover:text-accent transition-colors">
-                  {value}
-                </span>
-              </motion.a>
-            ))}
+            {CONTACT_LINKS.map(({ label, value, href, external }, i) => {
+              const Icon = CONTACT_ICONS[label];
+              return (
+                <motion.a
+                  key={label}
+                  href={href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  initial={{ opacity: 0, x: -30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ delay: i * 0.1 }}
+                  className="flex items-center gap-4 group"
+                >
+                  <div className="liquid-glass shrink-0 w-9 h-9 rounded-full flex items-center justify-center group-hover:text-accent transition-colors">
+                    <Icon
+                      size={18}
+                      className="text-silver group-hover:text-accent"
+                    />
+                  </div>
+                  <span className="min-w-0 break-words text-silver group-hover:text-accent transition-colors">
+                    {value}
+                  </span>
+                </motion.a>
+              );
+            })}
           </div>
         </div>
 
@@ -819,36 +658,20 @@ const Footer = () => {
 
           {/* Right */}
           <div className="flex gap-4 justify-end">
-            <a
-              href="mailto:sohamlodh06@gmail.com"
-              className="social-link liquid-glass"
-            >
-              <Mail size={18} aria-label="Email" />
-            </a>
-            <a
-              href="https://github.com/Soham-Lodh"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-link liquid-glass"
-            >
-              <Github size={18} aria-label="GitHub" />
-            </a>
-            <a
-              href="https://linkedin.com/in/soham-lodh"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-link liquid-glass"
-            >
-              <Linkedin size={18} aria-label="LinkedIn" />
-            </a>
-            <a
-              href="https://leetcode.com/u/sohamlodh/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-link liquid-glass"
-            >
-              <SiLeetcode size={20} aria-label="LeetCode" />
-            </a>
+            {CONTACT_LINKS.map(({ label, href, external }) => {
+              const Icon = CONTACT_ICONS[label];
+              return (
+                <a
+                  key={label}
+                  href={href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  className="social-link liquid-glass"
+                >
+                  <Icon size={18} />
+                </a>
+              );
+            })}
           </div>
         </div>
 

@@ -2,15 +2,7 @@ import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { motion } from "motion/react";
 import SpotlightCard from "./SpotlightCard";
-
-export interface ExperienceItem {
-  role: string;
-  company: string;
-  location: string;
-  period: string;
-  bullets: string[];
-  tech: string[];
-}
+import type { ExperienceItem } from "../data/portfolio";
 
 /**
  * Glowing dot that rides the rail at the vertical centre of the screen and
@@ -198,12 +190,12 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
 
         <div className="space-y-8 md:space-y-12">
           {items.map((experience, index) => {
-            const isCurrent = /present/i.test(experience.period);
+            const isCurrent = experience.roles.some((role) => /present/i.test(role.period));
             const onRight = index % 2 === 1;
 
             return (
               <div
-                key={`${experience.company}-${experience.period}`}
+                key={experience.company}
                 className="relative pl-7 sm:pl-10 lg:grid lg:grid-cols-2 lg:gap-16 lg:pl-0"
               >
                 <div className={onRight ? "lg:col-start-2" : ""}>
@@ -219,13 +211,24 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
                         </span>
                       )}
                     </div>
-                    <h3 className="card-heading mt-3">{experience.role}</h3>
-                    <div className="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-silver">
-                      <span>{experience.period}</span>
-                      <span>{experience.location}</span>
+                    <div className="mt-2 text-sm text-silver">
+                      {experience.location}
                     </div>
-                    <ul className="mt-5 space-y-3 border-t border-charcoal/90 pt-5">
-                      {experience.bullets.map((bullet) => (
+                    <ul className="mt-4 space-y-2 border-t border-charcoal/90 pt-4">
+                      {experience.roles.map((role) => (
+                        <li
+                          key={`${role.role}-${role.period}`}
+                          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
+                        >
+                          <h3 className="card-heading">{role.role}</h3>
+                          <span className="shrink-0 font-mono text-xs tracking-wide text-silver">
+                            {role.period}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <ul className="mt-5 space-y-3">
+                      {experience.brief.map((bullet) => (
                         <li
                           key={bullet}
                           className="flex gap-3 text-base leading-relaxed text-silver"

@@ -101,7 +101,7 @@ body {
 }
 a:hover .brand-mark { color: var(--secondary); }
 footer .brand-mark { width: 118px; height: 44px; }
-html:has(.signature-intro, .project-dialog) { overflow: hidden; }
+html:has(.signature-intro, .project-dialog, .project-reader) { overflow: hidden; }
 section[id] { scroll-margin-top: 4rem; }
 
 @keyframes icon-swap {

@@ -1,4 +1,5 @@
 import {
+  AnimatePresence,
   animate,
   motion,
   useMotionValue,
@@ -9,6 +10,7 @@ import {
   type Transition,
 } from "motion/react";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useState,
@@ -17,7 +19,9 @@ import {
   type WheelEvent as ReactWheelEvent,
   type KeyboardEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import type { Project } from "../api";
+import ProjectBookReader, { type BookOrigin } from "./ProjectBookReader";
 import "./bookshelf.css";
 
 // Adapted from the supplied Bookshelf. All interactions are silent.
@@ -133,10 +137,9 @@ function clamp(value: number, min: number, max: number) {
 
 type Props = {
   projects: Project[];
-  onDetails: (project: Project) => void;
 };
 
-export default function Bookshelf({ projects, onDetails }: Props) {
+export default function Bookshelf({ projects }: Props) {
   const reduce = useReducedMotion() ?? false;
   const canHover = useHoverCapable();
   const [active, setActive] = useState<string | null>(projects[0]._id);
@@ -226,9 +229,48 @@ export default function Bookshelf({ projects, onDetails }: Props) {
     vx: number;
   } | null>(null);
   const swallowClick = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [interact, setInteract] = useState(0);
+  const resetAuto = () => setInteract((n) => n + 1);
+  // Keep the latest books and open book for the timer, so a plain re-render (like a hover) never restarts the wait.
+  const latest = useRef({ books, openIndex, openId });
+  latest.current = { books, openIndex, openId };
+  // The project reader: the book that lifts off the shelf and opens to its pages.
+  const [reader, setReader] = useState<{
+    book: BookshelfBook;
+    origin: BookOrigin;
+  } | null>(null);
+  const closeReader = useCallback(() => setReader(null), []);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "80px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Turn to the next book after ten seconds in view. Only a real user action or an open-book change restarts
+  // the wait, and the timer only runs while the shelf is on screen.
+  useEffect(() => {
+    if (!inView || reduce || projects.length < 2 || reader) return;
+    const timer = window.setTimeout(() => {
+      if (drag.current?.dragging) return;
+      const { books: list, openIndex: idx, openId: cur } = latest.current;
+      const next = idx < 0 ? 0 : (idx + 1) % list.length;
+      setClosingId(cur);
+      setActive(list[next].id);
+    }, 10000);
+    return () => window.clearTimeout(timer);
+  }, [inView, reduce, projects.length, interact, openId, reader]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     swallowClick.current = false;
+    resetAuto();
 
     if (!overflowing || e.button !== 0) return;
     pan.stop();
@@ -284,6 +326,7 @@ export default function Bookshelf({ projects, onDetails }: Props) {
 
   const onWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
     if (!overflowing || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    resetAuto();
     pan.stop();
     const { min, max } = panRange.current;
     pan.set(clamp(pan.get() - e.deltaX, min, max));
@@ -293,6 +336,7 @@ export default function Bookshelf({ projects, onDetails }: Props) {
   const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
     const index = buttonsRef.current.indexOf(e.target as HTMLButtonElement);
     if (index < 0) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowUp") resetAuto();
     let next = index;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") next = index + 1;
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = index - 1;
@@ -314,42 +358,13 @@ export default function Bookshelf({ projects, onDetails }: Props) {
   // Neighbours make room as the open book turns, so they share its lag.
   const slide = reduce ? INSTANT : { ...TURN, delay: openIndex >= 0 ? LAG : 0 };
 
-  const step = (delta: number) => {
-    const index =
-      openIndex < 0
-        ? delta > 0
-          ? 0
-          : books.length - 1
-        : (openIndex + delta + books.length) % books.length;
-    setOpen(books[index].id);
-  };
   return (
-    <div className="project-library">
-      <div className="shelf-tools">
-        <span role="status">
-          {openIndex >= 0
-            ? `Volume ${books[openIndex].volume} / ${String(books.length).padStart(2, "0")}`
-            : `${books.length} projects`}
-        </span>
-        {books.length > 1 && (
-          <>
-            <button
-              type="button"
-              aria-label="Previous project"
-              onClick={() => step(-1)}
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              aria-label="Next project"
-              onClick={() => step(1)}
-            >
-              →
-            </button>
-          </>
-        )}
-      </div>
+    <div ref={rootRef} className="project-library">
+      <span role="status" className="sr-only">
+        {openIndex >= 0
+          ? `Volume ${books[openIndex].volume} / ${String(books.length).padStart(2, "0")}`
+          : `${books.length} projects`}
+      </span>
       <div
         ref={frameRef}
         onPointerDown={onPointerDown}
@@ -393,7 +408,6 @@ export default function Bookshelf({ projects, onDetails }: Props) {
                 key={book.id}
                 book={book}
                 name={book.title}
-                onDetails={() => onDetails(book)}
                 onFocus={() => {
                   if (overflowing) {
                     const x =
@@ -416,7 +430,8 @@ export default function Bookshelf({ projects, onDetails }: Props) {
                 buttonRef={(el) => {
                   buttonsRef.current[i] = el;
                 }}
-                onToggle={() => setOpen(i === openIndex ? null : book.id)}
+                onToggle={() => setOpen(book.id)}
+                onDetails={(origin) => setReader({ book, origin })}
                 onHover={(over) => {
                   setHoverId((id) =>
                     over ? book.id : id === book.id ? null : id,
@@ -430,6 +445,24 @@ export default function Bookshelf({ projects, onDetails }: Props) {
           </ul>
         </div>
       </div>
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {reader && (
+              <ProjectBookReader
+                key={reader.book.id}
+                project={reader.book}
+                volume={reader.book.volume}
+                color={reader.book.color}
+                textColor={reader.book.textColor}
+                origin={reader.origin}
+                reduce={reduce}
+                onClose={closeReader}
+              />
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </div>
   );
 }
@@ -466,7 +499,7 @@ function Book({
   reduce: boolean;
   height: number;
   cover: number;
-  onDetails: () => void;
+  onDetails: (origin: BookOrigin) => void;
   onFocus: () => void;
   buttonRef: (el: HTMLButtonElement | null) => void;
   onToggle: () => void;
@@ -480,6 +513,22 @@ function Book({
   // Offset that keeps the turned book's cover inside its slot and level with
   // the spines: the box turns around its middle, then shifts by this much.
   const turn = (cover - thickness) / 2;
+  const rootRef = useRef<HTMLLIElement>(null);
+  // The cover's box on screen, so the reader can lift from it and retract to it.
+  const requestDetails = () => {
+    const el =
+      rootRef.current?.querySelector<HTMLElement>(".book-toggle") ??
+      rootRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height)
+      onDetails({
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+      });
+  };
 
   // Each face darkens as it turns side-on to the viewer and lights up as it
   // comes round to face them, tied to the angle so it stays in step when a
@@ -521,6 +570,7 @@ function Book({
 
   return (
     <motion.li
+      ref={rootRef}
       data-project-book={book.id}
       className="group absolute top-0 left-0 [transform-style:preserve-3d]"
       style={{ width: thickness, height, zIndex }}
@@ -626,7 +676,7 @@ function Book({
           onFocus={(e) => {
             if (e.currentTarget.matches(":focus-visible")) onFocus();
           }}
-          onClick={onToggle}
+          onClick={() => (open ? requestDetails() : onToggle())}
           onPointerEnter={(e) => {
             if (e.pointerType === "mouse") onHover(true);
           }}
@@ -674,7 +724,11 @@ function Book({
                 </a>
               )}
             </span>
-            <button type="button" aria-haspopup="dialog" onClick={onDetails}>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={requestDetails}
+            >
               More details
             </button>
           </motion.span>

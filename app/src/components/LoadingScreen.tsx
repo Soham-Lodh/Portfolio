@@ -95,18 +95,15 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       if (current === strokes.length) {
         tip.style.opacity = "0";
         outline.removeAttribute("mask");
-        // Vary the three glints within separate windows so they never bunch up.
+        // One soft glint near the end of the hold.
         const resting = glow(3, 0.45);
-        const glints: Keyframe[] = [{ offset: 0, filter: resting }];
-        for (const center of [0.14, 0.42, 0.72]) {
-          const peak = center + (Math.random() - 0.5) * 0.1;
-          glints.push(
-            { offset: peak - 0.08, filter: resting, easing: "ease-in-out" },
-            { offset: peak, filter: glow(7 + Math.random() * 5, 0.95), easing: "ease-out" },
-            { offset: peak + 0.11, filter: resting },
-          );
-        }
-        pulse = signature.animate(glints, { duration: finishDuration });
+        const glint: Keyframe[] = [
+          { offset: 0, filter: resting },
+          { offset: 0.58, filter: resting, easing: "ease-in-out" },
+          { offset: 0.7, filter: glow(8, 0.8), easing: "ease-in-out" },
+          { offset: 0.88, filter: resting },
+        ];
+        pulse = signature.animate(glint, { duration: finishDuration });
         // The dissolve fits inside the final hold.
         fade = wrapper.current?.animate(
           [{ opacity: 1 }, { opacity: 0 }],
