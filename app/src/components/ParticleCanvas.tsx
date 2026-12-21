@@ -42,7 +42,7 @@ const ParticleCanvas: React.FC = () => {
     rendererRef.current = renderer;
 
     // Particle field
-    const particleCount = 3600;
+    const particleCount = window.innerWidth < 768 ? 1800 : 3600;
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);

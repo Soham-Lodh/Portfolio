@@ -105,8 +105,8 @@ html:has(.signature-intro, .project-dialog, .project-reader) { overflow: hidden;
 section[id] { scroll-margin-top: 4rem; }
 
 @keyframes icon-swap {
-  from { opacity: 0; filter: blur(3px); transform: scale(.85); }
-  to { opacity: 1; filter: blur(0); transform: scale(1); }
+  from { opacity: 0; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -115,6 +115,19 @@ section[id] { scroll-margin-top: 4rem; }
 
 .hero {
   background: radial-gradient(ellipse 55% 62% at 50% 38% in oklch, oklch(var(--periwinkle) / .075), transparent);
+}
+
+@keyframes hero-in {
+  from { opacity: 0; translate: 0 20px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Hero content paints at once and animates in with CSS, so first paint needs no JS. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in {
+    animation: hero-in .42s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--d, 0) * 120ms);
+  }
 }
 
 .hero-name {
@@ -179,17 +192,27 @@ h1, h2, h3, h4, h5, h6 {
 
 @keyframes blink-cursor {
   0%, 49% {
-    border-right-color: var(--accent);
+    opacity: 1;
   }
   50%, 100% {
-    border-right-color: transparent;
+    opacity: 0;
   }
 }
 
 .blink-cursor {
-  border-right: 2px solid var(--accent);
-  animation: blink-cursor 1s infinite;
+  position: relative;
   padding-right: 0.2em;
+}
+
+.blink-cursor::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2px;
+  height: 100%;
+  background-color: var(--accent);
+  animation: blink-cursor 1s infinite;
 }
 
 /* ============= PROJECT SKELETONS ============= */
@@ -272,6 +295,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .skill-chip:hover { border-color: oklch(var(--periwinkle) / .35); }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .skill-chip {
+    transition: border-color .25s, transform .32s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .skill-chip:hover { transform: translateY(-3px); }
+}
 .skill-icon { border-radius: calc(var(--chip-radius) - var(--chip-inset)); }
 
 .skills-card__text {
@@ -302,7 +333,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   html { scroll-behavior: auto; }
-  .blink-cursor, .pulse-dot { animation: none; }
+  .blink-cursor::after, .pulse-dot { animation: none; }
 }
 
 /* Give all rows room to scroll past the header before the next card arrives. */
@@ -397,17 +428,6 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Approximate loaded card height while the projects API resolves. */
-.project-skeleton {
-  min-height: 304px;
-}
-
-@media (min-width: 640px) {
-  .project-skeleton {
-    min-height: 340px;
-  }
-}
-
 /* Education card entrance and score display */
 .academic {
   min-width: 0;
@@ -457,11 +477,9 @@ h1, h2, h3, h4, h5, h6 {
   .role-card { --inset: 28px; }
 }
 
-[data-project-card], .role-card, .project-skeleton,
-.certificate-card > a { padding: var(--inset); }
+.role-card, .certificate-card > a { padding: var(--inset); }
 
-[data-project-card] .rounded-md, .role-card .rounded-md,
-.card-details { border-radius: calc(var(--radius) - var(--inset)); }
+.role-card .rounded-md, .card-details { border-radius: calc(var(--radius) - var(--inset)); }
 
 .timeline-fill {
   background-color: var(--accent);
@@ -589,10 +607,6 @@ h1, h2, h3, h4, h5, h6 {
   .card-link::after { transition: transform .3s ease; }
   .card-details, .card-link { transition: color .25s, background-color .25s; }
 
-  @media (min-width: 640px) and (max-width: 1023px) {
-    [data-project-card]:nth-child(even) { --delay: 80ms; }
-  }
-
   @media (min-width: 768px) {
     .certificate-card:nth-child(even) { --delay: 80ms; }
   }
@@ -600,8 +614,6 @@ h1, h2, h3, h4, h5, h6 {
   @media (min-width: 1024px) {
     .role-card { --entry-x: 24px; }
     .role-card.from-right { --entry-x: -24px; }
-    [data-project-card]:nth-child(3n + 2) { --delay: 75ms; }
-    [data-project-card]:nth-child(3n) { --delay: 150ms; }
   }
 
   @media (hover: hover) and (pointer: fine) {

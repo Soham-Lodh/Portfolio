@@ -3,28 +3,37 @@ import { motion } from "motion/react";
 import { AlertCircle } from "lucide-react";
 import { projectAPI, type Project } from "../api";
 import Bookshelf from "./Bookshelf";
+import BookshelfSkeleton from "./BookshelfSkeleton";
 
 const DOMAINS = ["All", "Web Development", "AI/ML"];
 
 // ============= PROJECTS SECTION =============
-const Projects = ({ initialProjects }: { initialProjects?: Project[] }) => {
+const Projects = ({
+  initialProjects,
+  onProjectsChange,
+}: {
+  initialProjects?: Project[];
+  onProjectsChange?: (projects: Project[]) => void;
+}) => {
   const [projects, setProjects] = useState<Project[]>(initialProjects ?? []);
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
-  const [loading, setLoading] = useState(!initialProjects);
+  const [loading, setLoading] = useState(!initialProjects?.length);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let current = true;
-    setReady(true);
     projectAPI
       .getAll()
       .then(({ data }) => {
-        if (current) setProjects(data.projects);
+        if (!current) return;
+        setProjects(data.projects);
+        onProjectsChange?.(data.projects);
       })
       .catch(() => {
-        if (current && !initialProjects?.length) setError(true);
+        if (!current || initialProjects?.length) return;
+        setError(true);
+        onProjectsChange?.([]);
       })
       .finally(() => {
         if (current) setLoading(false);
@@ -32,7 +41,7 @@ const Projects = ({ initialProjects }: { initialProjects?: Project[] }) => {
     return () => {
       current = false;
     };
-  }, [initialProjects, retry]);
+  }, [initialProjects, retry, onProjectsChange]);
 
   const filteredProjects = selectedDomain
     ? projects.filter((project) => project.domain === selectedDomain)
@@ -41,6 +50,7 @@ const Projects = ({ initialProjects }: { initialProjects?: Project[] }) => {
   return (
     <section
       id="projects"
+      aria-labelledby="projects-heading"
       className="relative mx-auto max-w-7xl px-4 py-20 md:px-8 md:py-32"
     >
       <motion.div
@@ -53,6 +63,7 @@ const Projects = ({ initialProjects }: { initialProjects?: Project[] }) => {
       </motion.div>
 
       <motion.h2
+        id="projects-heading"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
@@ -98,12 +109,7 @@ const Projects = ({ initialProjects }: { initialProjects?: Project[] }) => {
       </div>
 
       {loading ? (
-        <div
-          role="status"
-          className="grid min-h-80 place-items-center text-silver"
-        >
-          Loading projects…
-        </div>
+        <BookshelfSkeleton />
       ) : error ? (
         <div className="flex flex-col items-center gap-3 py-12">
           <AlertCircle className="text-lavender" aria-hidden="true" />
@@ -124,28 +130,8 @@ const Projects = ({ initialProjects }: { initialProjects?: Project[] }) => {
         <p role="status" className="py-12">
           No projects found for this domain yet.
         </p>
-      ) : ready ? (
-        <Bookshelf key={selectedDomain ?? "All"} projects={filteredProjects} />
       ) : (
-        <div className="grid gap-6 py-6 sm:grid-cols-2">
-          {filteredProjects.map((project) => (
-            <article key={project._id}>
-              <h3 className="text-2xl">{project.title}</h3>
-              <p>{project.description}</p>
-              <p>{project.technologies.join(" · ")}</p>
-              {project.githubLink && (
-                <a className="mr-5 text-accent" href={project.githubLink}>
-                  GitHub
-                </a>
-              )}
-              {project.liveLink && (
-                <a className="text-accent" href={project.liveLink}>
-                  Live demo
-                </a>
-              )}
-            </article>
-          ))}
-        </div>
+        <Bookshelf key={selectedDomain ?? "All"} projects={filteredProjects} />
       )}
     </section>
   );

@@ -122,7 +122,7 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
         const point = path.getPointAtLength(distance);
         path.setAttribute("opacity", "1");
         path.setAttribute("stroke-dashoffset", String(lengths[current] - distance));
-        tip.setAttribute("transform", `translate(${point.x} ${point.y})`);
+        tip.style.transform = `translate(${point.x}px, ${point.y}px)`;
         const fadeIn = strokes[current - 1]?.end === start ? 1 : (elapsed - start) / 32;
         const fadeOut = strokes[current + 1]?.start === end ? 1 : (end - elapsed) / 32;
         tip.style.opacity = String(Math.min(1, fadeIn, fadeOut));
@@ -168,7 +168,7 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       <svg
         aria-hidden="true"
         viewBox="0 0 695 359"
-        className="w-full h-full max-w-5xl md:max-w-7xl pen-draw"
+        className="pen-draw aspect-[695/359] h-auto max-h-full w-full max-w-5xl md:max-w-7xl"
         preserveAspectRatio="xMidYMid meet"
       >
         <defs>
@@ -221,11 +221,11 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
               fill="var(--accent)"
               fillRule="evenodd"
               stroke="var(--accent)"
-              strokeWidth="2"
+              strokeWidth="0.0001"
               strokeLinejoin="round"
             />
           </g>
-          <g ref={nib} opacity="0">
+          <g ref={nib} style={{ opacity: 0, willChange: "transform" }}>
             <circle r="21" fill="url(#nib-light)" opacity="0.6" />
             <circle r="11" fill="url(#nib-light)" />
             <circle r="2.6" fill="white" />

@@ -75,6 +75,11 @@ function summaryOf(text: string, width: number) {
 // The same fine engraved curves that wrap the jacket on the shelf.
 function Engraving({ volume }: { volume: string }) {
   const offset = Math.sin(Number(volume) * 1.8) * 34;
+  const d = Array.from(
+    { length: 21 },
+    (_, i) =>
+      `M-5 ${48 + i * 2} C${76 + offset} ${-80 + i * 5} ${155 - offset} ${155 - i * 6} 305 ${15 + i * 2}`,
+  ).join(" ");
   return (
     <svg
       viewBox="0 0 300 98"
@@ -82,15 +87,7 @@ function Engraving({ volume }: { volume: string }) {
       className="book-engraving"
       aria-hidden="true"
     >
-      {Array.from({ length: 21 }, (_, i) => (
-        <path
-          key={i}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth=".8"
-          d={`M-5 ${48 + i * 2} C${76 + offset} ${-80 + i * 5} ${155 - offset} ${155 - i * 6} 305 ${15 + i * 2}`}
-        />
-      ))}
+      <path fill="none" stroke="currentColor" strokeWidth=".8" d={d} />
     </svg>
   );
 }

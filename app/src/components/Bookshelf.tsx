@@ -10,9 +10,10 @@ import {
   type Transition,
 } from "motion/react";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useState,
   useRef,
   type PointerEvent as ReactPointerEvent,
@@ -21,8 +22,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { Project } from "../api";
-import ProjectBookReader, { type BookOrigin } from "./ProjectBookReader";
+import type { BookOrigin } from "./ProjectBookReader";
+import { shelfLayout, shelfMetrics } from "./shelf-layout";
 import "./bookshelf.css";
+
+// The reader is only needed once a book is opened, so it loads on demand.
+const loadReader = () => import("./ProjectBookReader");
+const ProjectBookReader = lazy(loadReader);
 
 // Adapted from the supplied Bookshelf. All interactions are silent.
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
@@ -112,25 +118,6 @@ const bindings = [
   ["#36375b", "#e2e1ff"],
   ["#7779c0", "#09090f"],
 ];
-type Layout = { slots: number[]; width: number };
-
-function layoutShelf(
-  books: BookshelfBook[],
-  openIndex: number,
-  cover: number,
-  gap: number,
-  openGap: number,
-): Layout {
-  const slots: number[] = [];
-  let x = 0;
-  books.forEach((book, i) => {
-    const open = i === openIndex;
-    if (i > 0) x += open || i - 1 === openIndex ? openGap : gap;
-    slots.push(x);
-    x += open ? cover : book.thickness;
-  });
-  return { slots, width: x };
-}
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
@@ -156,7 +143,7 @@ export default function Bookshelf({ projects }: Props) {
   }
   const frameRef = useRef<HTMLDivElement>(null);
   const [frameWidth, setFrameWidth] = useState(0);
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
     setFrameWidth(el.clientWidth);
@@ -168,21 +155,8 @@ export default function Bookshelf({ projects }: Props) {
   }, []);
 
   // Use available width first. Keep spines touchable when the library grows.
-  const width = frameWidth || 1100;
-  const visible = width - (width < 600 ? 36 : 68);
-  const gap = width < 600 ? 3 : 5;
-  const openGap = width < 600 ? 12 : 20;
-  const cover = Math.round(
-    clamp(visible * 0.84, Math.min(235, visible), width < 760 ? 275 : 302),
-  );
-  const thickness = Math.round(
-    clamp(
-      (visible - cover - 2 * openGap) / Math.max(1, projects.length - 1) - gap,
-      45,
-      width < 600 ? 60 : 95,
-    ),
-  );
-  const height = Math.round(clamp(cover * 1.29 + thickness * 0.3, 357, 420));
+  const metrics = shelfMetrics(frameWidth, projects.length);
+  const { visible, thickness, height, cover } = metrics;
   const books = projects.map((project, i) => {
     const [color, textColor] = bindings[i % bindings.length];
     return {
@@ -194,13 +168,8 @@ export default function Bookshelf({ projects }: Props) {
       thickness,
     };
   });
-  const shelf = layoutShelf(books, openIndex, cover, gap, openGap);
-  const overflowing = shelf.width > visible;
-  let rowX = -shelf.width / 2;
-  if (overflowing) {
-    const center = openIndex < 0 ? 0 : shelf.slots[openIndex] + cover / 2;
-    rowX = clamp(-center, visible / 2 - shelf.width, -visible / 2);
-  }
+  const shelf = shelfLayout(metrics, books.length, openIndex);
+  const { overflowing, rowX } = shelf;
   // Swipe (or scroll sideways) to see books cut off by the edges. The pan
   // rides on top of the automatic centring and resets when a book opens.
   const pan = useMotionValue(0);
@@ -242,6 +211,9 @@ export default function Bookshelf({ projects }: Props) {
     origin: BookOrigin;
   } | null>(null);
   const closeReader = useCallback(() => setReader(null), []);
+  // Portals open after hydration, so the server markup and the first client render agree.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -445,22 +417,24 @@ export default function Bookshelf({ projects }: Props) {
           </ul>
         </div>
       </div>
-      {typeof document !== "undefined" &&
+      {mounted &&
         createPortal(
-          <AnimatePresence>
-            {reader && (
-              <ProjectBookReader
-                key={reader.book.id}
-                project={reader.book}
-                volume={reader.book.volume}
-                color={reader.book.color}
-                textColor={reader.book.textColor}
-                origin={reader.origin}
-                reduce={reduce}
-                onClose={closeReader}
-              />
-            )}
-          </AnimatePresence>,
+          <Suspense fallback={null}>
+            <AnimatePresence>
+              {reader && (
+                <ProjectBookReader
+                  key={reader.book.id}
+                  project={reader.book}
+                  volume={reader.book.volume}
+                  color={reader.book.color}
+                  textColor={reader.book.textColor}
+                  origin={reader.origin}
+                  reduce={reduce}
+                  onClose={closeReader}
+                />
+              )}
+            </AnimatePresence>
+          </Suspense>,
           document.body,
         )}
     </div>
@@ -728,6 +702,8 @@ function Book({
               type="button"
               aria-haspopup="dialog"
               onClick={requestDetails}
+              onPointerEnter={() => void loadReader()}
+              onFocus={() => void loadReader()}
             >
               More details
             </button>
@@ -832,21 +808,20 @@ function Spine({
 // A set of fine engraved curves wraps the jacket, with a different phase per volume.
 function Engraving({ volume }: { volume: string }) {
   const offset = Math.sin(Number(volume) * 1.8) * 34;
+  // All 21 curves share one path element: same drawing, far fewer DOM nodes.
+  const d = Array.from(
+    { length: 21 },
+    (_, i) =>
+      `M-5 ${48 + i * 2} C${76 + offset} ${-80 + i * 5} ${155 - offset} ${155 - i * 6} 305 ${15 + i * 2}`,
+  ).join(" ");
   return (
     <svg
       viewBox="0 0 300 98"
       preserveAspectRatio="none"
       className="book-engraving"
+      aria-hidden="true"
     >
-      {Array.from({ length: 21 }, (_, i) => (
-        <path
-          key={i}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth=".8"
-          d={`M-5 ${48 + i * 2} C${76 + offset} ${-80 + i * 5} ${155 - offset} ${155 - i * 6} 305 ${15 + i * 2}`}
-        />
-      ))}
+      <path fill="none" stroke="currentColor" strokeWidth=".8" d={d} />
     </svg>
   );
 }

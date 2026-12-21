@@ -120,31 +120,31 @@ export const CERTIFICATIONS: CertificationItem[] = [
     name: "DSA in Python",
     issuer: "NPTEL",
     year: "Apr 2025",
-    url: "/Programming, Data Structures And Algorithms Using Python.jpg",
+    url: "/cert-dsa-python.webp",
   },
   {
     name: "Postman API Student Expert",
     issuer: "Postman",
     year: "Aug 2025",
-    url: "/Postman - Postman API Fundamentals Student Expert.jpg",
+    url: "/cert-postman-api.webp",
   },
   {
     name: "Classify Images with TensorFlow on Google Cloud",
     issuer: "Google",
     year: "Nov 2025",
-    url: "/classify-images-with-tensorflow-on-google-cloud.jpg",
+    url: "/cert-tensorflow-gcp.webp",
   },
   {
     name: "Open Source Contribution",
     issuer: "GirlScript Summer of Code",
     year: "Nov 2025",
-    url: "/GSSoC'25.jpg",
+    url: "/cert-gssoc-25.webp",
   },
   {
     name: "2nd Position at Kaun Banega Codepati Hackathon",
     issuer: "Kinetex Lab KIIT and Notion",
     year: "Oct 2026",
-    url: "/KBC.jpg",
+    url: "/cert-kbc-hackathon.webp",
   },
 ];
 

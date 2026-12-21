@@ -70,6 +70,74 @@
   background: linear-gradient(in oklch, var(--raised), var(--surface));
   box-shadow: 0 14px 22px oklch(var(--obsidian) / 0.9);
 }
+.shelf-skeleton-cover,
+.shelf-skeleton-spine {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.project-library .skeleton-bar {
+  background: linear-gradient(
+    90deg in oklch,
+    oklch(var(--silver) / 0.08),
+    oklch(var(--silver) / 0.24),
+    oklch(var(--silver) / 0.08)
+  );
+  background-size: 320px 100%;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-library .skeleton-bar {
+    background: oklch(var(--silver) / 0.14);
+  }
+}
+.shelf-skeleton-cover {
+  border-radius: 3px 8px 8px 3px;
+  background-image: linear-gradient(
+    115deg in oklch,
+    oklch(var(--periwinkle) / 0.08),
+    transparent 62%
+  );
+}
+.shelf-skeleton-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0 21px;
+  border-radius: 4px 4px 2px 2px;
+  background-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.3),
+    transparent 42%,
+    rgb(0 0 0 / 0.26)
+  );
+}
+.shelf-skeleton-cover-face {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px 18px 16px 26px;
+}
+.shelf-skeleton-imprint {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid oklch(var(--silver) / 0.14);
+}
+.shelf-skeleton-engraving {
+  flex: 1 1 90px;
+  min-height: 24px;
+  margin: 10px 0 8px;
+}
+.shelf-skeleton-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 20px;
+}
 .book-spine,
 .book-cover {
   position: absolute;

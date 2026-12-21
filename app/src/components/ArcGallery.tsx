@@ -169,6 +169,9 @@ export function ArcGallery({
     const el = canvas.current!;
     const dot = pane.querySelector<HTMLDivElement>("[data-cursor]");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let dispose: (() => void) | undefined;
+
+    const start = () => {
     const gl = el.getContext("webgl2", { premultipliedAlpha: true, antialias: true });
     if (!gl) return;
     const n = items.length;
@@ -672,6 +675,22 @@ export function ArcGallery({
       gl.deleteProgram(prog);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
+    };
+    };
+
+    // Build the WebGL scene and fetch the pictures only as the gallery nears the viewport.
+    const gate = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        gate.disconnect();
+        dispose = start();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    gate.observe(pane);
+    return () => {
+      gate.disconnect();
+      dispose?.();
     };
   }, [items, accent, ink, titleWeight, captionWeight, ratio]);
 

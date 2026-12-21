@@ -1,13 +1,5 @@
-import axios from 'axios';
-
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://portfolio.soham-lodh.deno.net/api';
-
-const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'https://portfolio.soham-lodh.deno.net/api';
 
 export interface Project {
   _id: string;
@@ -25,20 +17,36 @@ export interface ContactFormData {
   message: string;
 }
 
+async function request<T>(path: string, init: RequestInit = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      // A body needs the JSON type; plain GETs stay "simple" and skip the CORS preflight.
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+      ...init.headers,
+    },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message || `Request failed (${response.status})`);
+  }
+  return { data: data as T };
+}
+
 export const projectAPI = {
-  getAll: async (domain?: string) => {
-    const params = domain ? { domain } : {};
-    return apiClient.get<{ success: boolean; projects: Project[] }>('/user/projects', { params });
+  getAll: (domain?: string) => {
+    const query = domain ? `?domain=${encodeURIComponent(domain)}` : '';
+    return request<{ success: boolean; projects: Project[] }>(
+      `/user/projects${query}`,
+    );
   },
-  getById: async (id: string) => {
-    return apiClient.get<{ success: boolean; project: Project }>(`/user/projects/${id}`);
-  },
+  getById: (id: string) =>
+    request<{ success: boolean; project: Project }>(`/user/projects/${id}`),
 };
 
 export const contactAPI = {
-  send: async (data: ContactFormData) => {
-    return apiClient.post('/user/contact', data);
-  },
+  send: (data: ContactFormData) =>
+    request('/user/contact', { method: 'POST', body: JSON.stringify(data) }),
 };
 
-export default apiClient;
+export default request;

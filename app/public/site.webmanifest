@@ -1,12 +1,16 @@
 {
-  "name":"Soham Lodh | ML Engineer & Full-Stack Developer",
-  "short_name":"Soham Lodh",
-  "start_url":"/",
-  "display":"browser",
-  "background_color":"#09090f",
-  "theme_color":"#09090f",
-  "icons":[
-    {"src":"/signature-192.png","sizes":"192x192","type":"image/png"},
-    {"src":"/signature-512.png","sizes":"512x512","type":"image/png"}
+  "name": "Soham Lodh | ML Engineer & Full-Stack Developer",
+  "short_name": "Soham Lodh",
+  "description": "Machine learning and full-stack projects, live demos, source code and the tools behind each build.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#09090f",
+  "theme_color": "#09090f",
+  "icons": [
+    { "src": "/signature-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/signature-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

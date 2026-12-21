@@ -197,11 +197,7 @@ const SkillChip = ({ skill }: { skill: Skill }) => {
   const Icon = skill.icon;
 
   return (
-    <motion.div
-      whileHover={{ y: -3 }}
-      transition={{ type: "spring", stiffness: 340, damping: 24 }}
-      className="skill-chip group flex h-full min-w-0 items-center gap-2 border border-silver/10 bg-elevated"
-    >
+    <div className="skill-chip group flex h-full min-w-0 items-center gap-2 border border-silver/10 bg-elevated">
       <span
         className="skill-icon flex h-8 w-8 shrink-0 items-center justify-center bg-accent/10 text-accent"
         aria-hidden="true"
@@ -218,7 +214,7 @@ const SkillChip = ({ skill }: { skill: Skill }) => {
       <span className="min-w-0 text-[12px] font-medium leading-tight text-pearl [overflow-wrap:anywhere]">
         {skill.name}
       </span>
-    </motion.div>
+    </div>
   );
 };
 

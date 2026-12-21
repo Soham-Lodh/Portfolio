@@ -10,7 +10,7 @@ import {
   Check,
 } from "lucide-react";
 import { SiLeetcode } from "react-icons/si";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 import CursorEffects from "./components/CursorEffects";
 import SkillSection from "./components/Skills";
@@ -57,27 +57,43 @@ const Navbar = () => {
   const [activeSection, setActiveSection] = useState("");
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 50);
-      const sections = NAV_LINKS.map((link) => link.href.replace("#", ""));
-      for (const section of sections) {
-        const elem = document.getElementById(section);
-        if (elem) {
-          const rect = elem.getBoundingClientRect();
-          if (rect.top <= 100 && rect.bottom >= 100) {
-            setActiveSection(section);
-          }
+    const sections = NAV_LINKS.map((link) => ({
+      id: link.href.replace("#", ""),
+      el: document.getElementById(link.href.replace("#", "")),
+    }));
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      setScrolled((was) => {
+        const now = window.scrollY > 50;
+        return now === was ? was : now;
+      });
+      for (const { id, el } of sections) {
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 100 && rect.bottom >= 100) {
+          setActiveSection((was) => (was === id ? was : id));
+          return;
         }
       }
     };
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    // One measurement per animation frame, and state only changes on a real switch.
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
   const handleNavClick = () => {
     setIsOpen(false);
   };
   return (
     <nav
+      aria-label="Primary"
       className={`fixed inset-x-0 top-0 z-[4999] h-14 border-b backdrop-blur-xl transition-colors duration-300 md:h-16 ${scrolled || isOpen ? "border-charcoal/90 bg-graphite/95" : "border-silver/10 bg-graphite/70"}`}
     >
       {" "}
@@ -106,6 +122,11 @@ const Navbar = () => {
               key={link.label}
               href={link.href}
               onClick={handleNavClick}
+              aria-current={
+                activeSection === link.href.replace("#", "")
+                  ? "location"
+                  : undefined
+              }
               className={`text-lg transition-colors duration-200 relative ${activeSection === link.href.replace("#", "") ? "text-accent" : "text-silver hover:text-accent"}`}
             >
               {" "}
@@ -136,6 +157,7 @@ const Navbar = () => {
         <button
           className="relative z-50 grid h-11 w-11 place-items-center text-pearl lg:hidden"
           aria-expanded={isOpen}
+          aria-controls="mobile-menu"
           onClick={() => setIsOpen(!isOpen)}
           aria-label={isOpen ? "Close menu" : "Toggle menu"}
         >
@@ -150,6 +172,7 @@ const Navbar = () => {
         {" "}
         {isOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -185,54 +208,36 @@ const Navbar = () => {
 
 // Hero Section
 const Hero = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-  };
+  const step = (order: number) => ({ "--d": order }) as React.CSSProperties;
 
   return (
     <section className="hero relative flex min-h-dvh w-full items-center justify-center px-5 pb-12 pt-24">
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={containerVariants}
-        className="relative z-10 w-full max-w-4xl text-center"
-      >
-        <motion.div
-          variants={itemVariants}
-          className="inline-block rounded-full border border-lavender/20 bg-graphite/90 px-4 py-2 text-xs font-medium tracking-wide text-lavender sm:text-sm"
+      <div className="relative z-10 w-full max-w-4xl text-center">
+        <div
+          style={step(0)}
+          className="hero-in inline-block rounded-full border border-lavender/20 bg-graphite/90 px-4 py-2 text-xs font-medium tracking-wide text-lavender sm:text-sm"
         >
           B.Tech CSE (AI &amp; ML) · KIIT · CGPA 9.31
-        </motion.div>
-        <motion.h1 variants={itemVariants} className="hero-name">
+        </div>
+        <h1 style={step(1)} className="hero-name hero-in">
           Soham <span>Lodh</span>
-        </motion.h1>
-        <motion.p variants={itemVariants} className="hero-role">
+        </h1>
+        <p style={step(2)} className="hero-role hero-in">
           ML Engineer &amp; Full-Stack Developer
-        </motion.p>
+        </p>
 
-        <motion.p
-          variants={itemVariants}
-          className="mx-auto mb-8 max-w-[58ch] text-balance text-lg leading-relaxed text-silver md:text-[17px]"
+        <p
+          style={step(3)}
+          className="hero-in mx-auto mb-8 max-w-[58ch] text-balance text-lg leading-relaxed text-silver md:text-[17px]"
         >
           I build end-to-end systems — from optimized ML pipelines with
           production-grade inference APIs to scalable full-stack web
           applications.
-        </motion.p>
+        </p>
 
-        <motion.div
-          variants={itemVariants}
-          className="hero-actions mx-auto mb-8 flex max-w-sm flex-col flex-wrap justify-center gap-3 sm:max-w-none sm:flex-row"
+        <div
+          style={step(4)}
+          className="hero-actions hero-in mx-auto mb-8 flex max-w-sm flex-col flex-wrap justify-center gap-3 sm:max-w-none sm:flex-row"
         >
           <a
             href="#projects"
@@ -253,12 +258,9 @@ const Hero = () => {
           >
             Contact Me
           </a>
-        </motion.div>
+        </div>
 
-        <motion.div
-          variants={itemVariants}
-          className="flex gap-4 justify-center"
-        >
+        <div style={step(5)} className="hero-in flex gap-4 justify-center">
           {SOCIAL_LINKS.map((link) => {
             const Icon = CONTACT_ICONS[link.label];
             return (
@@ -267,44 +269,21 @@ const Hero = () => {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={link.label}
                 className="social-link liquid-glass"
               >
-                <Icon size={20} />
+                <Icon size={20} aria-hidden="true" />
               </a>
             );
           })}
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </section>
   );
 };
 
 // About Section
-const About = () => {
-  const [liveProjectsCount, setLiveProjectsCount] = useState<number | null>(
-    null,
-  );
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const apiBaseUrl =
-          import.meta.env.VITE_API_BASE_URL || "https://portfolio.soham-lodh.deno.net/api";
-        const response = await fetch(`${apiBaseUrl}/user/stats`);
-        if (response.ok) {
-          const data = await response.json();
-          setLiveProjectsCount(data.stats.liveProjects);
-        } else {
-          setLiveProjectsCount(0);
-        }
-      } catch (error) {
-        console.error("Failed to fetch stats:", error);
-        setLiveProjectsCount(0);
-      }
-    };
-
-    fetchStats();
-  }, []);
+const About = ({ liveProjects }: { liveProjects: number | null }) => {
 
   return (
     <section
@@ -378,9 +357,14 @@ const About = () => {
               className="liquid-glass rounded-2xl p-5 sm:p-6"
             >
               <p className="text-[26px] font-bold tracking-tight text-accent">
-                {liveProjectsCount !== null
-                  ? `${liveProjectsCount}`
-                  : "Loading..."}
+                {liveProjects !== null ? (
+                  `${liveProjects}`
+                ) : (
+                  <span
+                    className="skeleton-bar inline-block h-[0.78em] w-[1.5em] rounded align-middle"
+                    aria-hidden="true"
+                  />
+                )}
               </p>
               <p className="text-silver text-xs mt-2">Live Projects</p>
             </motion.div>
@@ -469,10 +453,12 @@ const Contact = () => {
       setStatus("success");
       setFormData({ name: "", email: "", message: "" });
       setTimeout(() => setStatus("idle"), 3000);
-    } catch (error: any) {
+    } catch (error) {
       setStatus("error");
       setErrorMessage(
-        error.response?.data?.message || "Failed to send message",
+        error instanceof Error && error.message
+          ? error.message
+          : "Failed to send message",
       );
     } finally {
       setLoading(false);
@@ -666,9 +652,10 @@ const Footer = () => {
                   href={href}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
+                  aria-label={label}
                   className="social-link liquid-glass"
                 >
-                  <Icon size={18} />
+                  <Icon size={18} aria-hidden="true" />
                 </a>
               );
             })}
@@ -698,23 +685,44 @@ const Footer = () => {
 export default function App({ initialProjects }: { initialProjects?: Project[] }) {
   const [showLoading, setShowLoading] = useState(true);
   const finishIntro = React.useCallback(() => setShowLoading(false), []);
+  const reduced = useReducedMotion() ?? false;
+  const [liveProjects, setLiveProjects] = useState<number | null>(
+    initialProjects
+      ? initialProjects.filter((project) => Boolean(project.liveLink)).length
+      : null,
+  );
+  const handleProjects = React.useCallback((list: Project[]) => {
+    setLiveProjects(list.filter((project) => Boolean(project.liveLink)).length);
+  }, []);
+  const [finePointer, setFinePointer] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setFinePointer(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   return (
     <div className="relative isolate w-full bg-transparent">
-      {!showLoading && (
+      {!showLoading && !reduced && (
         <React.Suspense fallback={null}>
           <ParticleCanvas />
         </React.Suspense>
       )}
-      <CursorEffects active={!showLoading} />
+      {finePointer && !reduced && <CursorEffects active={!showLoading} />}
       {showLoading && <LoadingScreen onLoadingComplete={finishIntro} />}
       <div id="portfolio" className="relative">
         <Navbar />
         <main>
           <Hero />
-          <About />
+          <About liveProjects={liveProjects} />
           <Skills />
-          <Projects initialProjects={initialProjects} />
+          <Projects
+            initialProjects={initialProjects}
+            onProjectsChange={handleProjects}
+          />
           <Experience items={EXPERIENCE} />
           <Education items={EDUCATION} />
           <Certifications />

@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { build } from "vite";
 import { Resvg } from "@resvg/resvg-js";
 
@@ -52,16 +52,63 @@ if (!dev) {
       error.message,
     );
   }
-  const html = await readFile("dist/index.html", "utf8");
+  let html = await readFile("dist/index.html", "utf8");
+  // Inline the single stylesheet so the first paint waits on no extra request.
+  const cssLink = html.match(
+    /<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/,
+  );
+  if (cssLink) {
+    const css = await readFile("dist" + cssLink[1], "utf8");
+    html = html.replace(cssLink[0], () => `<style>${css}</style>`);
+  }
   const snapshot = JSON.stringify(projects ?? null).replaceAll("<", "\\u003c");
   const body = render(projects);
+  // Preload the two font files the page draws with, and describe the project list for crawlers.
+  const assets = await readdir("dist/assets");
+  const preload = (pattern) => {
+    const file = assets.find((name) => pattern.test(name));
+    return file
+      ? `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`
+      : "";
+  };
+  const projectList = projects?.length
+    ? `<script type="application/ld+json">${JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "@id": "https://portfolio-soham-lodh.vercel.app/#projects",
+        name: "Featured Projects by Soham Lodh",
+        numberOfItems: projects.length,
+        itemListElement: projects.map((project, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "SoftwareSourceCode",
+            name: project.title,
+            description: project.description,
+            keywords: project.technologies?.join(", "),
+            url: project.liveLink || project.githubLink || undefined,
+            codeRepository: project.githubLink || undefined,
+            author: { "@id": "https://portfolio-soham-lodh.vercel.app/#soham" },
+          },
+        })),
+      }).replaceAll("<", "\\u003c")}</script>`
+    : "";
+  const head = [
+    preload(/^space-grotesk-latin-wght-normal-.*\.woff2$/),
+    preload(/^playfair-display-latin-400-italic-.*\.woff2$/),
+    projectList,
+  ]
+    .filter(Boolean)
+    .join("\n    ");
   await writeFile(
     "dist/index.html",
-    html.replace(
-      '<div id="root"></div>',
-      () =>
-        `<div id="root">${body}</div><script type="application/json" id="project-data">${snapshot}</script>`,
-    ),
+    html
+      .replace("</head>", () => `${head ? `    ${head}\n  ` : ""}</head>`)
+      .replace(
+        '<div id="root"></div>',
+        () =>
+          `<div id="root">${body}</div><script type="application/json" id="project-data">${snapshot}</script>`,
+      ),
   );
   console.log("Prerendered portfolio with", projects?.length ?? 0, "projects");
 }
