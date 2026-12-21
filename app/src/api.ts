@@ -1,5 +1,5 @@
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'https://portfolio.soham-lodh.deno.net/api';
+  import.meta.env.VITE_API_BASE_URL || 'https://portfolio-beby-ruby.vercel.app/api';
 
 export interface Project {
   _id: string;
