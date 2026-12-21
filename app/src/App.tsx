@@ -11,18 +11,20 @@ import {
 } from "lucide-react";
 import { SiLeetcode } from "react-icons/si";
 import { motion, AnimatePresence } from "motion/react";
-import ParticleCanvas from "./components/ParticleCanvas";
+
 import CursorEffects from "./components/CursorEffects";
 import SkillSection from "./components/Skills";
-import { contactAPI } from "./api";
+import { contactAPI, type Project } from "./api";
 import SpotlightCard from "./components/SpotlightCard";
 import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
 import "../index.css";
+import { signaturePath } from "./signature";
 import LoadingScreen from "./components/LoadingScreen";
 
-// ============= EXISTING COMPONENTS BELOW (unchanged) =============
+const ParticleCanvas = React.lazy(() => import("./components/ParticleCanvas"));
+
 interface NavLink {
   label: string;
   href: string;
@@ -120,6 +122,15 @@ const CERTIFICATIONS = [
   },
 ];
 
+function Signature() {
+  return (
+    <svg className="brand-mark" viewBox="-60 -4 306 114" aria-label="Soham Lodh" role="img">
+      <path d={signaturePath} fill="currentColor" fillRule="evenodd"
+        stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 // Navbar Component
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -155,6 +166,7 @@ const Navbar = () => {
         {/* Logo */}{" "}
         <a
           href="#"
+          aria-label="Soham Lodh home"
           onClick={(e) => {
             e.preventDefault();
             window.scrollTo({
@@ -164,10 +176,7 @@ const Navbar = () => {
           }}
           className="flex items-center gap-3 cursor-pointer"
         >
-          <span className="brand-mark" aria-hidden="true" />
-          <span className="text-pearl font-semibold text-lg">
-            Soham Lodh
-          </span>
+          <Signature />
         </a>
         {/* Desktop Nav */}{" "}
         <div className="hidden lg:flex items-center gap-6 xl:gap-8">
@@ -785,8 +794,7 @@ const Footer = () => {
           {/* Left */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <span className="brand-mark" aria-hidden="true" />
-              <span className="text-pearl font-medium">Soham Lodh</span>
+              <Signature />
             </div>
             <p className="text-silver text-lg">
               ML Engineer & Full-Stack Developer
@@ -864,28 +872,33 @@ const Footer = () => {
 };
 
 // ============= MAIN APP COMPONENT =============
-export default function App() {
+export default function App({ initialProjects }: { initialProjects?: Project[] }) {
   const [showLoading, setShowLoading] = useState(true);
+  const finishIntro = React.useCallback(() => setShowLoading(false), []);
 
   return (
     <div className="relative isolate w-full bg-transparent">
-      <ParticleCanvas />
+      {!showLoading && (
+        <React.Suspense fallback={null}>
+          <ParticleCanvas />
+        </React.Suspense>
+      )}
       <CursorEffects active={!showLoading} />
-      <AnimatePresence>
-        {showLoading && (
-          <LoadingScreen onLoadingComplete={() => setShowLoading(false)} />
-        )}
-      </AnimatePresence>
-      <Navbar />
-      <Hero />
-      <About />
-      <Skills />
-      <Projects />
-      <Experience items={EXPERIENCE} />
-      <Education items={EDUCATION} />
-      <Certifications />
-      <Contact />
-      <Footer />
+      {showLoading && <LoadingScreen onLoadingComplete={finishIntro} />}
+      <div id="portfolio" className="relative">
+        <Navbar />
+        <main>
+          <Hero />
+          <About />
+          <Skills />
+          <Projects initialProjects={initialProjects} />
+          <Experience items={EXPERIENCE} />
+          <Education items={EDUCATION} />
+          <Certifications />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

@@ -13,7 +13,7 @@ module.exports = {
         pearl: 'oklch(var(--pearl) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['Space Grotesk', 'sans-serif'],
+        sans: ['Space Grotesk Variable', 'sans-serif'],
         playfair: ['Playfair Display', 'serif'],
       },
       fontSize: {

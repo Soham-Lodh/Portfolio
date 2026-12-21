@@ -3,3 +3,10 @@ dist
 .env.local
 .env.*.local
 *.log
+
+# Signature assets generated for the Vite dev server
+public/signature.svg
+public/signature-*.png
+public/apple-touch-icon.png
+public/soham-lodh.png
+public/favicon.ico

@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node prerender.mjs",
     "preview": "vite preview",
     "audit:skeletons": "node scripts/measure-skeletons.mjs",
-    "audit:skills": "node scripts/verify-skills.mjs"
+    "audit:skills": "node scripts/verify-skills.mjs",
+    "predev": "node prerender.mjs --dev"
   },
   "dependencies": {
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "axios": "^1.7.2",
     "framer-motion": "^12.40.0",
     "lucide-react": "^0.408.0",
@@ -21,6 +24,7 @@
     "three": "^0.128.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^20.11.19",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",

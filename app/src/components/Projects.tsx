@@ -1,43 +1,67 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  AlertCircle,
-  ExternalLink,
-  Github,
-  X,
-} from "lucide-react";
+import { AlertCircle, ExternalLink, Github, X } from "lucide-react";
 import { projectAPI, type Project } from "../api";
-import ProjectCardSkeleton from "./ProjectCardSkeleton";
-import SpotlightCard from "./SpotlightCard";
+import Bookshelf from "./Bookshelf";
 
 const DOMAINS = ["All", "Web Development", "AI/ML"];
 
 // ============= PROJECTS SECTION =============
-const Projects = () => {
-  const [projects, setProjects] = useState<Project[]>([]);
+const Projects = ({ initialProjects }: { initialProjects?: Project[] }) => {
+  const [projects, setProjects] = useState<Project[]>(initialProjects ?? []);
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(!initialProjects);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const dialog = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        setLoading(true);
-        const response = await projectAPI.getAll();
-        setProjects(response.data.projects);
-        setError(null);
-      } catch (err) {
-        console.error("Error fetching projects:", err);
-        setError("Failed to load projects. Please try again later.");
-        setProjects([]);
-      } finally {
-        setLoading(false);
-      }
+    let current = true;
+    setReady(true);
+    projectAPI
+      .getAll()
+      .then(({ data }) => {
+        if (current) setProjects(data.projects);
+      })
+      .catch(() => {
+        if (current && !initialProjects?.length) setError(true);
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
+    return () => {
+      current = false;
     };
+  }, [initialProjects, retry]);
 
-    fetchProjects();
-  }, []);
+  useEffect(() => {
+    if (!selectedProject || !dialog.current) return;
+    const previous = document.activeElement;
+    const modal = dialog.current;
+    const elements = modal.querySelectorAll<HTMLElement>("a, button");
+    const first = elements[0];
+    const last = elements[elements.length - 1];
+    first?.focus({ preventScroll: true });
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedProject(null);
+      if (event.key !== "Tab") return;
+      if (
+        (event.shiftKey && document.activeElement === first) ||
+        (!event.shiftKey && document.activeElement === last)
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      if (previous instanceof HTMLElement)
+        previous.focus({ preventScroll: true });
+    };
+  }, [selectedProject]);
 
   const filteredProjects = selectedDomain
     ? projects.filter((project) => project.domain === selectedDomain)
@@ -67,15 +91,15 @@ const Projects = () => {
       </motion.h2>
 
       <p className="mb-10 max-w-2xl text-sm leading-relaxed text-silver md:text-base">
-        Things I have shipped end to end — from ML inference APIs to
-        production-grade full-stack platforms.
+        Select a book to explore a project, try the live demo, or read the
+        source code.
       </p>
 
       {/* Domain filter */}
       <div
         role="group"
         aria-label="Filter projects by domain"
-        className="mb-8 flex flex-wrap gap-2 sm:gap-3"
+        className="project-filters mb-3 flex flex-wrap gap-2 sm:gap-3"
       >
         {DOMAINS.map((domain) => {
           const isActive =
@@ -104,114 +128,55 @@ const Projects = () => {
 
       {loading ? (
         <div
-          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-          aria-busy="true"
-          aria-live="polite"
+          role="status"
+          className="grid min-h-80 place-items-center text-silver"
         >
-          <span className="sr-only" role="status">
-            Loading projects…
-          </span>
-          {Array.from({ length: 6 }).map((_, index) => (
-            <ProjectCardSkeleton key={index} />
-          ))}
+          Loading projects…
         </div>
       ) : error ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-lavender/25 bg-graphite px-6 py-14 text-center">
-          <AlertCircle className="h-8 w-8 text-lavender" aria-hidden="true" />
-          <p className="text-silver">{error}</p>
+        <div className="flex flex-col items-center gap-3 py-12">
+          <AlertCircle className="text-lavender" aria-hidden="true" />
+          <p role="alert">Could not load projects.</p>
           <button
             type="button"
-            onClick={() => window.location.reload()}
-            className="mt-2 rounded-full border border-charcoal/90 px-5 py-2 text-sm font-semibold text-pearl transition-colors hover:border-accent/40"
+            className="rounded-full border border-silver/20 px-5 py-3"
+            onClick={() => {
+              setLoading(true);
+              setError(false);
+              setRetry(retry + 1);
+            }}
           >
             Retry
           </button>
         </div>
-      ) : filteredProjects.length === 0 ? (
-        <div className="rounded-2xl border border-silver/10 bg-graphite px-6 py-16 text-center">
-          <p className="text-silver">
-            No projects found for this domain yet.
-          </p>
-        </div>
+      ) : !filteredProjects.length ? (
+        <p role="status" className="py-12">
+          No projects found for this domain yet.
+        </p>
+      ) : ready ? (
+        <Bookshelf
+          key={selectedDomain ?? "All"}
+          projects={filteredProjects}
+          onDetails={setSelectedProject}
+        />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project, index) => (
-            <SpotlightCard
-              key={project._id}
-              data-project-card
-              reveal
-              className="flex h-full flex-col"
-            >
-              <div className="card-meta mb-5">
-                <span>{project.domain}</span>
-                <span className="card-separator" aria-hidden="true" />
-                <span className="card-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
-
-              <h3 className="card-heading">
-                {project.title}
-              </h3>
-              <p className="mt-3 line-clamp-3 text-base leading-relaxed text-silver">
-                {project.description}
-              </p>
-
-              <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
-                {project.technologies.slice(0, 3).map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-md border border-silver/10 bg-elevated px-2 py-0.5 text-xs text-silver"
-                  >
-                    {tech}
-                  </span>
-                ))}
-                {project.technologies.length > 3 && (
-                  <span className="rounded-md border border-silver/10 bg-graphite px-2 py-0.5 text-xs text-silver">
-                    +{project.technologies.length - 3}
-                  </span>
-                )}
-              </div>
-
-              <div className="mt-5 border-t border-charcoal/90 pt-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-4">
-                    {project.githubLink && (
-                      <a
-                        href={project.githubLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${project.title} source code on GitHub`}
-                        className="card-link"
-                      >
-                        GitHub
-                      </a>
-                    )}
-                    {project.liveLink && (
-                      <a
-                        href={project.liveLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${project.title} live site`}
-                        className="card-link"
-                      >
-                        Live demo
-                      </a>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    aria-label={`Details for ${project.title}`}
-                    aria-haspopup="dialog"
-                    className="card-details"
-                  >
-                    Details
-                  </button>
-                </div>
-              </div>
-            </SpotlightCard>
+        <div className="grid gap-6 py-6 sm:grid-cols-2">
+          {filteredProjects.map((project) => (
+            <article key={project._id}>
+              <h3 className="text-2xl">{project.title}</h3>
+              <p>{project.description}</p>
+              <p>{project.technologies.join(" · ")}</p>
+              {project.githubLink && (
+                <a className="mr-5 text-accent" href={project.githubLink}>
+                  GitHub
+                </a>
+              )}
+              {project.liveLink && (
+                <a className="text-accent" href={project.liveLink}>
+                  Live demo
+                </a>
+              )}
+            </article>
           ))}
         </div>
       )}
@@ -228,6 +193,7 @@ const Projects = () => {
             className="fixed inset-0 z-[5100] flex items-end justify-center bg-obsidian/80 p-0 backdrop-blur-sm sm:items-center sm:p-6"
           >
             <motion.div
+              ref={dialog}
               role="dialog"
               aria-modal="true"
               aria-labelledby="project-dialog-title"
@@ -284,7 +250,11 @@ const Projects = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 bg-accent px-5 py-2.5 text-sm font-semibold text-obsidian transition-transform hover:scale-[1.03]"
                   >
-                    <ExternalLink strokeWidth={2.35} className="h-4 w-4" aria-hidden="true" />
+                    <ExternalLink
+                      strokeWidth={2.35}
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    />
                     Live demo
                   </a>
                 )}
@@ -295,7 +265,11 @@ const Projects = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 border border-silver/15 bg-elevated px-5 py-2.5 text-sm font-semibold text-pearl transition-colors hover:border-accent/40"
                   >
-                    <Github strokeWidth={2.35} className="h-4 w-4" aria-hidden="true" />
+                    <Github
+                      strokeWidth={2.35}
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    />
                     Source code
                   </a>
                 )}

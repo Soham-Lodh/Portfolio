@@ -29,7 +29,13 @@ const ParticleCanvas: React.FC = () => {
     camera.lookAt(0, 0, 0);
 
     // Renderer
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      // The HTML portfolio remains usable on devices without WebGL.
+      return;
+    }
     renderer.setSize(containerRef.current.clientWidth, containerRef.current.clientHeight);
     renderer.setClearColor(0x09090f, 0);
     containerRef.current.appendChild(renderer.domElement);
