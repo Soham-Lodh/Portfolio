@@ -40,7 +40,7 @@ const ScoreRing = ({
           cy="34"
           r="31"
           fill="none"
-          stroke="#7bf1ff"
+          stroke="var(--secondary)"
           opacity=".42"
           strokeWidth="2"
           pathLength="100"
@@ -51,7 +51,7 @@ const ScoreRing = ({
           cy="34"
           r={RING_RADIUS}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="oklch(var(--silver) / .16)"
           strokeWidth="2"
         />
         <motion.circle
@@ -73,16 +73,16 @@ const ScoreRing = ({
         />
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#7bf1ff" />
-            <stop offset="100%" stopColor="#00a8cc" />
+            <stop offset="0%" stopColor="var(--secondary)" />
+            <stop offset="100%" stopColor="var(--accent)" />
           </linearGradient>
         </defs>
       </svg>
       <span className="absolute text-center">
-        <strong className="block text-[24px] leading-tight tracking-tight text-text-lightest">
+        <strong className="block text-[24px] leading-tight tracking-tight text-pearl">
           {score}
         </strong>
-        <span className="text-xs font-semibold uppercase tracking-widest text-accent-red">
+        <span className="text-xs font-semibold uppercase tracking-widest text-accent">
           {unit}
         </span>
       </span>
@@ -116,7 +116,7 @@ const Education = ({ items }: { items: EducationItem[] }) => {
         initial={{ opacity: 0, x: -20 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, amount: 0.3 }}
-        className="mb-4 text-xs font-semibold uppercase tracking-widest text-accent-red"
+        className="mb-4 text-xs font-semibold uppercase tracking-widest text-accent"
       >
         // ACADEMICS
       </motion.div>
@@ -125,12 +125,12 @@ const Education = ({ items }: { items: EducationItem[] }) => {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.3 }}
-        className="mb-4 text-4xl font-bold text-text-lightest md:text-5xl"
+        className="mb-4 text-4xl font-bold text-pearl md:text-5xl"
       >
         Education
       </motion.h2>
 
-      <p className="mb-12 max-w-2xl text-sm leading-relaxed text-text-light md:text-base">
+      <p className="mb-12 max-w-2xl text-sm leading-relaxed text-silver md:text-base">
         The academic foundation behind the engineering.
       </p>
 
@@ -152,9 +152,9 @@ const Education = ({ items }: { items: EducationItem[] }) => {
               key={education.institution}
               className="academic flex h-full flex-col items-center rounded-2xl p-5 text-center lg:p-7"
             >
-              <div className="mb-4 flex w-full items-center justify-between text-accent-red">
-                <Icon size={24} aria-hidden="true" />
-                <span className="font-mono text-sm tracking-wider text-text-light">
+              <div className="mb-4 flex w-full items-center justify-between text-accent">
+                <Icon size={24} strokeWidth={2.2} aria-hidden="true" />
+                <span className="font-mono text-sm tracking-wider text-silver">
                   {education.year}
                 </span>
               </div>
@@ -169,7 +169,7 @@ const Education = ({ items }: { items: EducationItem[] }) => {
               <h3 className="mt-5 text-[19px] font-bold leading-tight">
                 {education.institution}
               </h3>
-              <p className="mt-2 max-w-[32ch] text-base leading-relaxed text-text-light">
+              <p className="mt-2 max-w-[32ch] text-base leading-relaxed text-silver">
                 {education.degree}
               </p>
             </SpotlightCard>

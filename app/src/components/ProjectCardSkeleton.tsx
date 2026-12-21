@@ -6,7 +6,7 @@ const Bar = ({ className }: { className: string }) => (
 export const ProjectCardSkeleton = () => (
   <div
     data-project-skeleton=""
-    className="spotlight-card portfolio-card project-skeleton flex flex-col p-5 sm:p-6"
+    className="spotlight-card portfolio-card project-skeleton flex flex-col"
     aria-hidden="true"
   >
     {/* Domain + index */}
@@ -34,12 +34,12 @@ export const ProjectCardSkeleton = () => (
 
     {/* Links + details affordance, pinned to the bottom like the real card */}
     <div className="pt-5">
-      <div className="flex items-center justify-between border-t border-white/[0.07] pt-4">
+      <div className="flex items-center justify-between border-t border-silver/10 pt-4">
         <div className="flex items-center gap-2">
           <Bar className="h-[14px] w-[54px]" />
           <Bar className="h-[14px] w-[54px]" />
         </div>
-        <Bar className="h-[42px] w-[84px] rounded-full" />
+        <Bar className="h-[42px] w-[84px] rounded-lg" />
       </div>
     </div>
   </div>

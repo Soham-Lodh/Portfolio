@@ -85,11 +85,11 @@ const TimelineDot = ({ trackRef }: { trackRef: RefObject<HTMLDivElement | null> 
     <div
       ref={dotRef}
       aria-hidden="true"
-      className="pointer-events-none absolute left-[13px] lg:left-1/2 top-0 z-10 hidden h-3 w-3 rounded-full bg-accent-red will-change-transform md:block"
+      className="pointer-events-none absolute left-[13px] lg:left-1/2 top-0 z-10 hidden h-3 w-3 rounded-full bg-accent will-change-transform md:block"
       style={{
         transform: "translate(-50%, 0)",
         boxShadow:
-          "0 0 0 4px rgba(0,217,255,0.15), 0 0 20px rgba(0,217,255,0.7), 0 0 40px rgba(0,217,255,0.3)",
+          "0 0 0 4px oklch(var(--periwinkle) / .15), 0 0 18px oklch(var(--lavender) / .5)",
       }}
     />
   );
@@ -163,7 +163,7 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
         initial={{ opacity: 0, x: -20 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, amount: 0.3 }}
-        className="mb-4 text-xs font-semibold uppercase tracking-widest text-accent-red"
+        className="mb-4 text-xs font-semibold uppercase tracking-widest text-accent"
       >
         // WHERE I'VE WORKED
       </motion.div>
@@ -172,12 +172,12 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.3 }}
-        className="mb-4 text-4xl font-bold text-text-lightest md:text-5xl"
+        className="mb-4 text-4xl font-bold text-pearl md:text-5xl"
       >
         Experience
       </motion.h2>
 
-      <p className="mb-14 max-w-2xl text-sm leading-relaxed text-text-light md:text-base">
+      <p className="mb-14 max-w-2xl text-sm leading-relaxed text-silver md:text-base">
         Building products with teams that ship — from open-source programs to
         full-stack platforms.
       </p>
@@ -185,12 +185,12 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
       <div ref={trackRef} className="relative mt-4">
         <div
           aria-hidden="true"
-          className="absolute bottom-2 left-[13px] top-2 w-px bg-white/10 lg:left-1/2 lg:-translate-x-1/2"
+          className="absolute bottom-2 left-[13px] top-2 w-px bg-silver/15 lg:left-1/2 lg:-translate-x-1/2"
         />
         <div
           ref={fillRef}
           aria-hidden="true"
-          className="absolute bottom-2 left-[13px] top-2 w-px origin-top bg-gradient-to-b from-accent-red via-accent-red/70 to-accent-red/10 lg:left-1/2 lg:-translate-x-1/2"
+          className="absolute bottom-2 left-[13px] top-2 w-px origin-top timeline-fill lg:left-1/2 lg:-translate-x-1/2"
           style={{ transform: "scaleY(0)" }}
         />
 
@@ -209,9 +209,9 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
                 <div className={onRight ? "lg:col-start-2" : ""}>
                   <SpotlightCard
                     reveal
-                    className={`role-card p-5 sm:p-7 ${onRight ? "from-right" : ""}`}
+                    className={`role-card ${onRight ? "from-right" : ""}`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-base font-semibold text-accent-red">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-base font-semibold text-accent">
                       <span>{experience.company}</span>
                       {isCurrent && (
                         <span className="text-[10px] uppercase tracking-[0.16em]">
@@ -220,18 +220,18 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
                       )}
                     </div>
                     <h3 className="card-heading mt-3">{experience.role}</h3>
-                    <div className="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-text-light">
+                    <div className="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-silver">
                       <span>{experience.period}</span>
                       <span>{experience.location}</span>
                     </div>
-                    <ul className="mt-5 space-y-3 border-t border-white/10 pt-5">
+                    <ul className="mt-5 space-y-3 border-t border-charcoal/90 pt-5">
                       {experience.bullets.map((bullet) => (
                         <li
                           key={bullet}
-                          className="flex gap-3 text-base leading-relaxed text-text-light"
+                          className="flex gap-3 text-base leading-relaxed text-silver"
                         >
                           <span
-                            className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-accent-red/70"
+                            className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-accent/70"
                             aria-hidden="true"
                           />
                           <span>{bullet}</span>
@@ -243,7 +243,7 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
                       {experience.tech.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 text-xs text-text-light"
+                          className="rounded-md border border-silver/10 bg-elevated px-2 py-0.5 text-xs text-silver"
                         >
                           {tech}
                         </span>

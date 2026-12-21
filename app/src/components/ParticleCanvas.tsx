@@ -31,7 +31,7 @@ const ParticleCanvas: React.FC = () => {
     // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(containerRef.current.clientWidth, containerRef.current.clientHeight);
-    renderer.setClearColor(0x361d32, 0);
+    renderer.setClearColor(0x09090f, 0);
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
@@ -56,7 +56,7 @@ const ParticleCanvas: React.FC = () => {
       positions[i + 1] = radius * Math.sin(phi) * Math.sin(theta);
       positions[i + 2] = radius * Math.cos(phi);
 
-      const starTint = Math.random() > 0.72 ? 0xfef4e8 : 0x63d8ff;
+      const starTint = Math.random() > 0.72 ? 0xc4b5fd : 0xa5a6ff;
       const color = new THREE.Color(starTint);
       const brightness = 0.45 + Math.random() * 0.35;
 
@@ -85,10 +85,10 @@ const ParticleCanvas: React.FC = () => {
 
     const material = new THREE.PointsMaterial({
       color: 0xffffff,
-      size: 0.055,
+      size: 0.034,
       sizeAttenuation: true,
       transparent: true,
-      opacity: 1,
+      opacity: 0.58,
       vertexColors: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -138,9 +138,9 @@ const ParticleCanvas: React.FC = () => {
             : 0;
           const intensity = twinkle + flash;
 
-          colorsArray[index] = Math.min(1, baseColorsArray[index] * intensity + flash * 0.45);
-          colorsArray[index + 1] = Math.min(1, baseColorsArray[index + 1] * intensity + flash * 0.35);
-          colorsArray[index + 2] = Math.min(1, baseColorsArray[index + 2] * intensity + flash * 0.25);
+          colorsArray[index] = Math.min(1, baseColorsArray[index] * intensity + flash * 0.3);
+          colorsArray[index + 1] = Math.min(1, baseColorsArray[index + 1] * intensity + flash * 0.28);
+          colorsArray[index + 2] = Math.min(1, baseColorsArray[index + 2] * intensity + flash * 0.4);
 
           if (flashIntensityArray[i] > 0) {
             flashIntensityArray[i] = Math.max(0, flashIntensityArray[i] - 0.02);

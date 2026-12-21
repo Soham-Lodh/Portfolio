@@ -147,15 +147,7 @@ const Navbar = () => {
   };
   return (
     <nav
-      className="fixed top-0 left-0 right-0 w-full z-[4999] h-14 md:h-16 transition-all duration-300"
-      style={{
-        background: scrolled ? "rgba(10, 14, 39, 0.85)" : "transparent",
-        backdropFilter: scrolled ? "blur(20px)" : "none",
-        WebkitBackdropFilter: scrolled ? "blur(20px)" : "none",
-        borderBottom: scrolled
-          ? "1px solid rgba(54,29,50,0.2)"
-          : "1px solid transparent",
-      }}
+      className={`fixed inset-x-0 top-0 z-[4999] h-14 border-b backdrop-blur-xl transition-colors duration-300 md:h-16 ${scrolled || isOpen ? "border-charcoal/90 bg-graphite/95" : "border-silver/10 bg-graphite/70"}`}
     >
       {" "}
       <div className="h-full max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
@@ -172,13 +164,8 @@ const Navbar = () => {
           }}
           className="flex items-center gap-3 cursor-pointer"
         >
-          <img
-            src="/favicon1.png"
-            alt="Soham Lodh"
-            className="w-9 h-9 md:w-10 md:h-10"
-          />
-
-          <span className="hidden sm:inline text-text-lightest font-medium text-sm md:text-lg">
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="text-pearl font-semibold text-lg">
             Soham Lodh
           </span>
         </a>
@@ -190,13 +177,13 @@ const Navbar = () => {
               key={link.label}
               href={link.href}
               onClick={handleNavClick}
-              className={`text-lg transition-colors duration-200 relative ${activeSection === link.href.replace("#", "") ? "text-accent-red" : "text-text-light hover:text-accent-red"}`}
+              className={`text-lg transition-colors duration-200 relative ${activeSection === link.href.replace("#", "") ? "text-accent" : "text-silver hover:text-accent"}`}
             >
               {" "}
               {link.label}{" "}
               {activeSection === link.href.replace("#", "") && (
                 <motion.div
-                  className="absolute bottom-[-4px] left-0 h-0.5 bg-accent-red rounded-full"
+                  className="absolute bottom-[-4px] left-0 h-0.5 bg-accent rounded-full"
                   layoutId="activeLink"
                   transition={{ duration: 0.3 }}
                   style={{ width: "100%" }}
@@ -210,7 +197,7 @@ const Navbar = () => {
           {" "}
           <a
             href="#contact"
-            className="px-5 py-2 rounded-full text-accent-red text-sm font-medium border border-accent-red border-opacity-20 hover:bg-accent-red hover:text-text-dark transition-all duration-200"
+            className="px-5 py-2 rounded-full text-accent text-sm font-medium border border-accent/35 hover:bg-accent hover:text-obsidian transition-all duration-200"
           >
             {" "}
             Hire Me{" "}
@@ -218,17 +205,15 @@ const Navbar = () => {
         </div>{" "}
         {/* Mobile Button */}{" "}
         <button
-          className="grid h-11 w-11 place-items-center lg:hidden"
+          className="relative z-50 grid h-11 w-11 place-items-center text-pearl lg:hidden"
           aria-expanded={isOpen}
           onClick={() => setIsOpen(!isOpen)}
-          aria-label="Toggle menu"
+          aria-label={isOpen ? "Close menu" : "Toggle menu"}
         >
           {" "}
-          {isOpen ? (
-            <X size={24} className="text-text-light" />
-          ) : (
-            <Menu size={24} className="text-text-light" />
-          )}{" "}
+          <span key={isOpen ? "close" : "menu"} className="icon-swap">
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          </span>
         </button>{" "}
       </div>{" "}
       {/* Mobile Menu */}{" "}
@@ -241,23 +226,14 @@ const Navbar = () => {
             exit={{ x: "100%" }}
             transition={{ duration: 0.3 }}
             className="fixed top-0 left-0 w-full h-dvh z-40 flex flex-col items-center justify-start overflow-y-auto gap-6 py-16 sm:gap-8 lg:hidden"
-            style={{ backgroundColor: "var(--bg-deep)" }}
+            style={{ backgroundColor: "var(--background)" }}
           >
-            {" "}
-            <button
-              onClick={() => setIsOpen(false)}
-              aria-label="Close menu"
-              className="absolute top-4 right-4 grid h-11 w-11 place-items-center"
-            >
-              {" "}
-              <X size={28} className="text-text-light" />{" "}
-            </button>{" "}
             {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={handleNavClick}
-                className="text-2xl text-text-light hover:text-accent-red transition-colors"
+                className="text-2xl text-silver hover:text-accent transition-colors"
               >
                 {" "}
                 {link.label}{" "}
@@ -266,7 +242,7 @@ const Navbar = () => {
             <a
               href="#contact"
               onClick={handleNavClick}
-              className="mt-3 bg-accent-red text-text-dark px-8 py-3 rounded-lg text-lg font-semibold"
+              className="mt-3 bg-accent text-obsidian px-8 py-3 rounded-lg text-lg font-semibold"
             >
               {" "}
               Hire Me{" "}
@@ -296,53 +272,29 @@ const Hero = () => {
   };
 
   return (
-    <section className="relative w-full h-screen flex items-center justify-center overflow-hidden bg-transparent pt-16 md:pt-0">
+    <section className="hero relative flex min-h-dvh w-full items-center justify-center px-5 pb-12 pt-24">
       <motion.div
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="relative z-10 text-center px-4 md:px-0"
+        className="relative z-10 w-full max-w-4xl text-center"
       >
         <motion.div
           variants={itemVariants}
-          className="liquid-glass inline-block rounded-full px-4 py-1.5 mb-6"
+          className="inline-block rounded-full border border-lavender/20 bg-graphite/90 px-4 py-2 text-xs font-medium tracking-wide text-lavender sm:text-sm"
         >
-          <p className="text-xs text-text-light">
-            🎓 B.Tech CSE (AI & ML) · KIIT · CGPA 9.31
-          </p>
+          B.Tech CSE (AI &amp; ML) · KIIT · CGPA 9.31
         </motion.div>
-        <div className="mb-6 flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4">
-          <motion.h1
-            variants={itemVariants}
-            className="text-4xl md:text-8xl font-bold text-text-lightest leading-tight"
-          >
-            Soham
-          </motion.h1>
-          <motion.h1
-            variants={itemVariants}
-            className="text-4xl md:text-8xl font-bold leading-tight"
-          >
-            <span className="text-accent-red">Lodh</span>
-          </motion.h1>
-        </div>
-        <div className="mb-6">
-          <motion.h1
-            variants={itemVariants}
-            className="text-4xl md:text-8xl font-bold text-text-lightest leading-tight"
-          >
-            <span className="text-accent-red">ML</span> Engineer &
-          </motion.h1>
-          <motion.h1
-            variants={itemVariants}
-            className="text-4xl md:text-8xl font-bold leading-tight"
-          >
-            Full-Stack <span className="text-accent-red">Developer</span>
-          </motion.h1>
-        </div>
+        <motion.h1 variants={itemVariants} className="hero-name">
+          Soham <span>Lodh</span>
+        </motion.h1>
+        <motion.p variants={itemVariants} className="hero-role">
+          ML Engineer &amp; Full-Stack Developer
+        </motion.p>
 
         <motion.p
           variants={itemVariants}
-          className="text-base md:text-xl text-text-light max-w-2xl mx-auto mb-8 font-light leading-relaxed"
+          className="mx-auto mb-8 max-w-[58ch] text-balance text-lg leading-relaxed text-silver md:text-[17px]"
         >
           I build end-to-end systems — from optimized ML pipelines with
           production-grade inference APIs to scalable full-stack web
@@ -351,24 +303,24 @@ const Hero = () => {
 
         <motion.div
           variants={itemVariants}
-          className="flex flex-col sm:flex-row gap-4 justify-center mb-8 flex-wrap"
+          className="hero-actions mx-auto mb-8 flex max-w-sm flex-col flex-wrap justify-center gap-3 sm:max-w-none sm:flex-row"
         >
           <a
             href="#projects"
-            className="bg-accent-red text-text-dark px-6 py-3 rounded-lg font-semibold hover:scale-105 hover:brightness-110 transition-transform"
+            className="bg-accent text-obsidian hover:bg-lavender"
           >
             View Projects
           </a>
           <a
             href="/resume.pdf"
             download
-            className="liquid-glass px-6 py-3 rounded-lg text-text-light flex items-center gap-2 transition-all duration-300 hover:shadow-[0_0_20px_rgba(54,29,50,0.5)]"
+            className="border border-silver/15 bg-graphite text-pearl hover:bg-elevated"
           >
-            <Download size={16} /> Download Resume
+            <Download size={17} strokeWidth={2.35} /> Download Resume
           </a>
           <a
             href="#contact"
-            className="border border-accent-red border-opacity-40 text-text-light px-6 py-3 rounded-lg hover:border-opacity-100 transition-colors"
+            className="border border-accent/30 text-accent hover:bg-accent/10"
           >
             Contact Me
           </a>
@@ -376,31 +328,31 @@ const Hero = () => {
 
         <motion.div
           variants={itemVariants}
-          className="flex gap-6 justify-center mb-12"
+          className="flex gap-4 justify-center"
         >
           <a
             href="https://github.com/Soham-Lodh"
             target="_blank"
             rel="noopener noreferrer"
-            className="liquid-glass w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 hover:text-accent-red transition-all"
+            className="social-link liquid-glass"
           >
-            <Github size={20} className="text-text-light" />
+            <Github size={20} aria-label="GitHub" />
           </a>
           <a
             href="https://linkedin.com/in/soham-lodh"
             target="_blank"
             rel="noopener noreferrer"
-            className="liquid-glass w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 hover:text-accent-red transition-all"
+            className="social-link liquid-glass"
           >
-            <Linkedin size={20} className="text-text-light" />
+            <Linkedin size={20} aria-label="LinkedIn" />
           </a>
           <a
             href="https://leetcode.com/u/sohamlodh/"
             target="_blank"
             rel="noopener noreferrer"
-            className="liquid-glass w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 hover:text-accent-red transition-all"
+            className="social-link liquid-glass"
           >
-            <SiLeetcode size={20} className="text-text-light" />
+            <SiLeetcode size={20} aria-label="LeetCode" />
           </a>
         </motion.div>
       </motion.div>
@@ -444,29 +396,29 @@ const About = () => {
         initial={{ opacity: 0, x: -20 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        className="text-xs text-accent-red uppercase tracking-widest font-semibold mb-4"
+        className="text-xs text-accent uppercase tracking-widest font-semibold mb-4"
       >
         // ABOUT ME
       </motion.div>
 
-      <div className="grid md:grid-cols-3 gap-12 md:gap-16">
+      <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
         {/* Left Column */}
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <motion.h2
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
-            className="text-4xl md:text-5xl font-bold text-text-lightest mb-8"
+            className="text-4xl md:text-5xl font-bold text-pearl mb-8"
           >
             Who I{" "}
-            <span className="text-accent-red font-playfair italic">Am</span>
+            <span className="text-lavender font-playfair italic">Am</span>
           </motion.h2>
 
           <motion.p
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            className="text-text-light text-lg leading-relaxed mb-6"
+            className="text-silver text-lg leading-relaxed mb-6"
           >
             I'm a passionate developer bridging the gap between machine learning
             and full-stack development. With a strong foundation in AI/ML from
@@ -479,7 +431,7 @@ const About = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ delay: 0.1 }}
-            className="text-text-light text-lg leading-relaxed"
+            className="text-silver text-lg leading-relaxed"
           >
             My expertise spans from training and deploying ML models to
             architecting robust backend systems and crafting responsive
@@ -492,26 +444,26 @@ const About = () => {
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.2 }}
-              className="liquid-glass p-6 rounded-lg"
+              className="liquid-glass rounded-2xl p-5 sm:p-6"
             >
-              <p className="text-text-lightest text-3xl font-bold text-accent-red">
+              <p className="text-[26px] font-bold tracking-tight text-accent">
                 9.31
               </p>
-              <p className="text-text-light text-xs mt-2">CGPA</p>
+              <p className="text-silver text-xs mt-2">CGPA</p>
             </motion.div>
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: 0.1 }}
-              className="liquid-glass p-6 rounded-lg"
+              className="liquid-glass rounded-2xl p-5 sm:p-6"
             >
-              <p className="text-text-lightest text-3xl font-bold text-accent-red">
+              <p className="text-[26px] font-bold tracking-tight text-accent">
                 {liveProjectsCount !== null
                   ? `${liveProjectsCount}`
                   : "Loading..."}
               </p>
-              <p className="text-text-light text-xs mt-2">Live Projects</p>
+              <p className="text-silver text-xs mt-2">Live Projects</p>
             </motion.div>
           </div>
         </div>
@@ -521,45 +473,44 @@ const About = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          className="liquid-glass p-6 rounded-xl font-mono text-sm"
-          style={{ boxShadow: "0 0 40px rgba(245, 89, 81, 0.08)" }}
+          className="liquid-glass min-w-0 break-words rounded-2xl p-5 font-mono text-sm sm:p-6"
         >
-          <div className="text-text-light mb-4">
+          <div className="text-silver mb-4">
             <span>&gt;</span> soham.getCurrentStatus()
           </div>
           <div className="space-y-2">
-            <div className="text-text-light">{"{"}</div>
-            <div className="text-text-light ml-4">
+            <div className="text-silver">{"{"}</div>
+            <div className="text-silver ml-4">
               role:{" "}
-              <span className="text-accent-red">
+              <span className="text-accent">
                 "ML Engineer & Full-Stack Dev"
               </span>
               ,
             </div>
-            <div className="text-text-light ml-4">
+            <div className="text-silver ml-4">
               university:{" "}
-              <span className="text-accent-red">"KIIT University"</span>,
+              <span className="text-accent">"KIIT University"</span>,
             </div>
-            <div className="text-text-light ml-4">
-              cgpa: <span className="text-accent-red">9.31</span>,
+            <div className="text-silver ml-4">
+              cgpa: <span className="text-accent">9.31</span>,
             </div>
-            <div className="text-text-light ml-4">
+            <div className="text-silver ml-4">
               seeking:{" "}
-              <span className="text-accent-red">
+              <span className="text-accent">
                 "Internship Opportunities"
               </span>
               ,
             </div>
-            <div className="text-text-light ml-4">
-              domains: [<span className="text-accent-red">"ML Systems"</span>,{" "}
-              <span className="text-accent-red">"Backend"</span>,{" "}
-              <span className="text-accent-red">"Full-Stack"</span>],
+            <div className="text-silver ml-4">
+              domains: [<span className="text-accent">"ML Systems"</span>,{" "}
+              <span className="text-accent">"Backend"</span>,{" "}
+              <span className="text-accent">"Full-Stack"</span>],
             </div>
-            <div className="text-text-light ml-4">
-              status: <span className="text-accent-red">"Open to works"</span>
+            <div className="text-silver ml-4">
+              status: <span className="text-accent">"Open to works"</span>
             </div>
-            <div className="text-text-light">{"}"}</div>
-            <div className="text-text-light mt-4 blink-cursor">_</div>
+            <div className="text-silver">{"}"}</div>
+            <div className="text-silver mt-4 blink-cursor">_</div>
           </div>
         </motion.div>
       </div>
@@ -581,7 +532,7 @@ const Certifications = () => {
         initial={{ opacity: 0, x: -20 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        className="text-xs text-accent-red uppercase tracking-widest font-semibold mb-4"
+        className="text-xs text-accent uppercase tracking-widest font-semibold mb-4"
       >
         // CREDENTIALS
       </motion.div>
@@ -590,7 +541,7 @@ const Certifications = () => {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        className="text-4xl md:text-5xl font-bold text-text-lightest mb-12"
+        className="text-4xl md:text-5xl font-bold text-pearl mb-12"
       >
         Certifications
       </motion.h2>
@@ -602,7 +553,7 @@ const Certifications = () => {
               href={cert.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-full flex-col p-5 sm:p-6"
+              className="flex h-full flex-col"
             >
               <div className="card-meta">
                 <span>{cert.issuer}</span>
@@ -667,7 +618,7 @@ const Contact = () => {
         initial={{ opacity: 0, x: -20 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        className="text-xs text-accent-red uppercase tracking-widest font-semibold mb-4"
+        className="text-xs text-accent uppercase tracking-widest font-semibold mb-4"
       >
         // LET'S BUILD SOMETHING
       </motion.div>
@@ -676,7 +627,7 @@ const Contact = () => {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        className="text-4xl md:text-5xl font-bold text-text-lightest mb-12"
+        className="text-4xl md:text-5xl font-bold text-pearl mb-12"
       >
         Let's Build Something
       </motion.h2>
@@ -688,7 +639,7 @@ const Contact = () => {
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            className="text-xl text-text-light mb-8 leading-relaxed max-w-sm"
+            className="text-xl text-silver mb-8 leading-relaxed max-w-sm"
           >
             Open to internship opportunities in ML engineering, backend
             development, or full-stack roles.
@@ -732,13 +683,13 @@ const Contact = () => {
                 transition={{ delay: i * 0.1 }}
                 className="flex items-center gap-4 group"
               >
-                <div className="liquid-glass w-9 h-9 rounded-full flex items-center justify-center group-hover:text-accent-red transition-colors">
+                <div className="liquid-glass shrink-0 w-9 h-9 rounded-full flex items-center justify-center group-hover:text-accent transition-colors">
                   <Icon
                     size={18}
-                    className="text-text-light group-hover:text-accent-red"
+                    className="text-silver group-hover:text-accent"
                   />
                 </div>
-                <span className="text-text-light group-hover:text-accent-red transition-colors">
+                <span className="min-w-0 break-words text-silver group-hover:text-accent transition-colors">
                   {value}
                 </span>
               </motion.a>
@@ -751,7 +702,7 @@ const Contact = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          className="liquid-glass p-8 md:p-9 rounded-2xl"
+          className="contact-panel liquid-glass"
         >
           <form onSubmit={handleSubmit} className="space-y-4">
             <input
@@ -761,12 +712,8 @@ const Contact = () => {
               value={formData.name}
               onChange={handleChange}
               required
-              className="w-full bg-bg-mid bg-opacity-40 border border-accent-red border-opacity-20 focus:border-opacity-100 text-text-lightest placeholder-text-light focus:outline-none focus:box-shadow px-4 py-3 rounded-lg transition-all"
-              style={{
-                boxShadow: formData.name
-                  ? "0 0 0 3px rgba(245,89,81,0.1)"
-                  : "none",
-              }}
+              aria-label="Your name"
+              className="contact-field"
             />
             <input
               type="email"
@@ -775,12 +722,8 @@ const Contact = () => {
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full bg-bg-mid bg-opacity-40 border border-accent-red border-opacity-20 focus:border-opacity-100 text-text-lightest placeholder-text-light focus:outline-none px-4 py-3 rounded-lg transition-all"
-              style={{
-                boxShadow: formData.email
-                  ? "0 0 0 3px rgba(245,89,81,0.1)"
-                  : "none",
-              }}
+              aria-label="Your email"
+              className="contact-field"
             />
             <textarea
               name="message"
@@ -788,35 +731,31 @@ const Contact = () => {
               value={formData.message}
               onChange={handleChange}
               required
-              className="w-full bg-bg-mid bg-opacity-40 border border-accent-red border-opacity-20 focus:border-opacity-100 text-text-lightest placeholder-text-light focus:outline-none px-4 py-3 rounded-lg min-h-32 resize-none transition-all"
-              style={{
-                boxShadow: formData.message
-                  ? "0 0 0 3px rgba(245,89,81,0.1)"
-                  : "none",
-              }}
+              aria-label="Your message"
+              className="contact-field min-h-32 resize-y"
             />
             {errorMessage && status === "error" && (
-              <p className="text-accent-red text-sm">{errorMessage}</p>
+              <p className="text-accent text-sm">{errorMessage}</p>
             )}
             <motion.button
               type="submit"
               disabled={loading}
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
-              className={`w-full py-3 rounded-lg font-semibold text-lg transition-all flex items-center justify-center gap-2 ${
+              className={`w-full py-3 font-semibold text-lg transition-colors flex items-center justify-center gap-2 ${
                 status === "success"
-                  ? "bg-green-600 text-text-dark"
-                  : "bg-accent-red text-text-dark hover:brightness-110"
+                  ? "bg-lavender text-obsidian"
+                  : "bg-accent text-obsidian hover:bg-lavender"
               }`}
             >
               {loading ? (
                 <>
-                  <Loader2 size={20} className="animate-spin" />
+                  <span className="icon-swap"><Loader2 size={20} strokeWidth={2.4} className="motion-safe:animate-spin" /></span>
                   Sending...
                 </>
               ) : status === "success" ? (
                 <>
-                  <Check size={20} />
+                  <span key="sent" className="icon-swap"><Check size={20} strokeWidth={2.5} /></span>
                   Message Sent!
                 </>
               ) : (
@@ -834,11 +773,7 @@ const Contact = () => {
 const Footer = () => {
   return (
     <footer
-      className="w-full py-12 md:py-16 px-4 md:px-8 border-t"
-      style={{
-        background: "rgba(10, 14, 39, 0.95)",
-        borderColor: "rgba(0, 217, 255, 0.15)",
-      }}
+      className="relative w-full border-t border-charcoal/90 bg-graphite px-4 py-12 md:px-8 md:py-16"
     >
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -850,21 +785,13 @@ const Footer = () => {
           {/* Left */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <div
-                className="w-8 h-8 rounded-full flex items-center justify-center bg-bg-deep"
-              >
-                <img
-                  src="/favicon1.png"
-                  alt="Soham Lodh"
-                  className="w-9 h-9 md:w-10 md:h-10"
-                />
-              </div>
-              <span className="text-text-lightest font-medium">Soham Lodh</span>
+              <span className="brand-mark" aria-hidden="true" />
+              <span className="text-pearl font-medium">Soham Lodh</span>
             </div>
-            <p className="text-text-light text-lg">
+            <p className="text-silver text-lg">
               ML Engineer & Full-Stack Developer
             </p>
-            <p className="text-text-light text-sm opacity-60">
+            <p className="text-silver text-sm">
               Building production-grade systems, one commit at a time.
             </p>
           </div>
@@ -875,7 +802,7 @@ const Footer = () => {
               <a
                 key={link.label}
                 href={link.href}
-                className="text-text-light text-lg hover:text-accent-red transition-colors"
+                className="text-silver text-lg hover:text-accent transition-colors"
               >
                 {link.label}
               </a>
@@ -886,48 +813,47 @@ const Footer = () => {
           <div className="flex gap-4 justify-end">
             <a
               href="mailto:sohamlodh06@gmail.com"
-              className="liquid-glass w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 hover:text-accent-red transition-all"
+              className="social-link liquid-glass"
             >
-              <Mail size={18} className="text-text-light" />
+              <Mail size={18} aria-label="Email" />
             </a>
             <a
               href="https://github.com/Soham-Lodh"
               target="_blank"
               rel="noopener noreferrer"
-              className="liquid-glass w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 hover:text-accent-red transition-all"
+              className="social-link liquid-glass"
             >
-              <Github size={18} className="text-text-light" />
+              <Github size={18} aria-label="GitHub" />
             </a>
             <a
               href="https://linkedin.com/in/soham-lodh"
               target="_blank"
               rel="noopener noreferrer"
-              className="liquid-glass w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 hover:text-accent-red transition-all"
+              className="social-link liquid-glass"
             >
-              <Linkedin size={18} className="text-text-light" />
+              <Linkedin size={18} aria-label="LinkedIn" />
             </a>
             <a
               href="https://leetcode.com/u/sohamlodh/"
               target="_blank"
               rel="noopener noreferrer"
-              className="liquid-glass w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 hover:text-accent-red transition-all"
+              className="social-link liquid-glass"
             >
-              <SiLeetcode size={20} className="text-text-light" />
+              <SiLeetcode size={20} aria-label="LeetCode" />
             </a>
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div
-          className="border-t pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
-          style={{ borderColor: "rgba(245,89,81,0.1)" }}
+          className="border-t border-silver/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
         >
-          <p className="text-text-light text-sm opacity-50">
+          <p className="text-silver text-sm">
             © 2025 Soham Lodh. Built with React & TypeScript.
           </p>
           <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-accent-red pulse-dot" />
-            <p className="text-accent-red text-sm font-semibold">
+            <div className="w-1.5 h-1.5 rounded-full bg-accent pulse-dot" />
+            <p className="text-accent text-sm font-semibold">
               Open to Internships
             </p>
           </div>

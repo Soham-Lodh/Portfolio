@@ -13,7 +13,7 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       
       path.style.strokeDasharray = `${length}`;
       path.style.strokeDashoffset = `${length}`;
-      path.style.stroke = "#00D9FF";
+      path.style.stroke = "var(--accent)";
       path.style.fill = "none";
       path.style.strokeWidth = "2";
       path.style.strokeLinecap = "round";
@@ -45,12 +45,12 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       initial={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 1.1, y: -100 }}
       transition={{ duration: 0.8, ease: "easeInOut" }}
-      className="fixed inset-0 z-[9999] bg-black flex items-center justify-center overflow-hidden"
+      className="fixed inset-0 z-[9999] bg-obsidian flex items-center justify-center overflow-hidden"
     >
       <style>{`
         @keyframes penGlow {
-          0%, 100% { filter: drop-shadow(0 0 10px rgba(0, 217, 255, 0.5)); }
-          50% { filter: drop-shadow(0 0 25px rgba(0, 217, 255, 0.9)); }
+          0%, 100% { filter: drop-shadow(0 0 10px oklch(var(--periwinkle) / 0.5)); }
+          50% { filter: drop-shadow(0 0 25px oklch(var(--periwinkle) / 0.9)); }
         }
         
         .pen-draw {
@@ -69,7 +69,7 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
           viewBox="0 0 695 359"
           className="w-full h-full max-w-5xl md:max-w-7xl pen-draw"
           style={{
-            filter: "drop-shadow(0 0 20px rgba(0, 217, 255, 0.4))",
+            filter: "drop-shadow(0 0 20px oklch(var(--periwinkle) / 0.4))",
           }}
           preserveAspectRatio="xMidYMid meet"
         >
