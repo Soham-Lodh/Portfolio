@@ -36,7 +36,7 @@ const ParticleCanvas: React.FC = () => {
     rendererRef.current = renderer;
 
     // Particle field
-    const particleCount = 2400;
+    const particleCount = 3600;
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
@@ -56,9 +56,9 @@ const ParticleCanvas: React.FC = () => {
       positions[i + 1] = radius * Math.sin(phi) * Math.sin(theta);
       positions[i + 2] = radius * Math.cos(phi);
 
-      const starTint = Math.random() > 0.72 ? 0xc4b5fd : 0xa5a6ff;
+      const starTint = Math.random() > 0.6 ? 0xc4b5fd : 0xa5a6ff;
       const color = new THREE.Color(starTint);
-      const brightness = 0.45 + Math.random() * 0.35;
+      const brightness = 0.6 + Math.random() * 0.4;
 
       colors[i] = color.r * brightness;
       colors[i + 1] = color.g * brightness;
@@ -83,12 +83,28 @@ const ParticleCanvas: React.FC = () => {
     flashIntensityRef.current = flashIntensity;
     flashPhaseRef.current = flashPhase;
 
+    // A single sprite keeps the core sharp while fading the halo on near stars.
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 64;
+    const ctx = sprite.getContext('2d')!;
+    const glow = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    glow.addColorStop(0, '#fff');
+    glow.addColorStop(0.22, 'rgba(255,255,255,0.94)');
+    glow.addColorStop(0.52, 'rgba(255,255,255,0.26)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 64, 64);
+    const starTexture = new THREE.CanvasTexture(sprite);
+    // PointsMaterial scales with viewport height. Keep stars visible in landscape.
+    const starSize = (height: number) => 0.068 * (844 / Math.max(1, height)) ** 0.6;
+
     const material = new THREE.PointsMaterial({
+      map: starTexture,
       color: 0xffffff,
-      size: 0.034,
+      size: starSize(containerRef.current.clientHeight),
       sizeAttenuation: true,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.94,
       vertexColors: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -132,7 +148,7 @@ const ParticleCanvas: React.FC = () => {
 
         for (let i = 0; i < particleCount; i += 1) {
           const index = i * 3;
-          const twinkle = 0.52 + Math.sin(elapsed * twinkleSpeedsArray[i] + twinkleSeedsArray[i]) * 0.22;
+          const twinkle = 0.76 + Math.sin(elapsed * twinkleSpeedsArray[i] + twinkleSeedsArray[i]) * 0.22;
           const flash = flashIntensityArray[i] > 0
             ? flashIntensityArray[i] * (0.75 + 0.25 * Math.sin(elapsed * 10 + flashPhaseArray[i]))
             : 0;
@@ -166,6 +182,7 @@ const ParticleCanvas: React.FC = () => {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      material.size = starSize(height);
     };
 
     window.addEventListener('resize', handleResize);
@@ -175,6 +192,7 @@ const ParticleCanvas: React.FC = () => {
       cancelAnimationFrame(animationFrameId);
       containerRef.current?.removeChild(renderer.domElement);
       geometry.dispose();
+      starTexture.dispose();
       material.dispose();
       renderer.dispose();
     };

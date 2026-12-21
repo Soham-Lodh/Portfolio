@@ -33,6 +33,10 @@ import {
   TbBrandXdeep,
   TbKey,
   TbApi,
+  TbMessageChatbot,
+  TbInputAi,
+  TbFileCheck,
+  TbAutomation,
   TbAdjustments,
   TbSettings,
   TbUserShield,
@@ -91,6 +95,21 @@ const ML_DATA: Skill[] = [
   },
 ];
 
+// Groq's monochrome mark, via https://lobehub.com/icons/groq
+const GroqIcon = ({ size }: { size: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor">
+    <path d="M12.036 2c-3.853-.035-7 3-7.036 6.781-.035 3.782 3.055 6.872 6.908 6.907h2.42v-2.566h-2.292c-2.407.028-4.38-1.866-4.408-4.23-.029-2.362 1.901-4.298 4.308-4.326h.1c2.407 0 4.358 1.915 4.365 4.278v6.305c0 2.342-1.944 4.25-4.323 4.279a4.375 4.375 0 01-3.033-1.252l-1.851 1.818A7 7 0 0012.029 22h.092c3.803-.056 6.858-3.083 6.879-6.816v-6.5C18.907 4.963 15.817 2 12.036 2z" />
+  </svg>
+);
+
+const AI: Skill[] = [
+  { name: "LLMs", icon: TbMessageChatbot },
+  { name: "Groq API", icon: GroqIcon },
+  { name: "Prompt Engineering", icon: TbInputAi },
+  { name: "Structured Output Validation", icon: TbFileCheck },
+  { name: "ReAct Tool Calling", icon: TbAutomation },
+];
+
 const BACKEND: Skill[] = [
   { name: "Node.js", icon: SiNodedotjs },
   { name: "Express.js", icon: SiExpress },
@@ -141,6 +160,12 @@ const ALL_CATEGORIES: {
     blurb:
       "The modelling stack behind my machine learning work: training, tuning, and explaining models end to end.",
     skills: ML_DATA,
+  },
+  {
+    label: "AI",
+    blurb:
+      "I use ReAct (Reasoning + Action) so large language models can call tools and use the results to plan their next step.",
+    skills: AI,
   },
   {
     label: "Backend",
@@ -324,8 +349,7 @@ const Skills = () => {
         viewport={{ once: true, amount: 0.2 }}
         className="mt-4 max-w-xl text-lg leading-relaxed text-silver"
       >
-        Six layers of the stack I build with — from the languages I model in to
-        the tools that ship the result.
+        The languages, models, and tools I use to build and ship applications.
       </motion.p>
 
       <div ref={stackRef} className="skills-stack mt-14 md:mt-20">
@@ -360,7 +384,7 @@ const Skills = () => {
                 </p>
               </div>
               <p className="text-[11px] uppercase tracking-[0.25em] text-silver">
-                {skills.length} technologies
+                {skills.length} {skills === AI ? "skills" : "technologies"}
               </p>
             </div>
 

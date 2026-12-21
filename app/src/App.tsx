@@ -773,7 +773,7 @@ const Contact = () => {
 const Footer = () => {
   return (
     <footer
-      className="relative w-full border-t border-charcoal/90 bg-graphite px-4 py-12 md:px-8 md:py-16"
+      className="relative w-full border-t border-silver/15 bg-graphite/50 px-4 py-12 md:px-8 md:py-16"
     >
       <motion.div
         initial={{ opacity: 0, y: 30 }}
