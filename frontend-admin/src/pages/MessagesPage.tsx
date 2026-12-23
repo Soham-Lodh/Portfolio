@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Header } from '../components/Header.js';
 import { Sidebar } from '../components/Sidebar.js';
-import { LoadingSpinner, Alert, Modal } from '../components/UI.js';
+import { LoadingSpinner, Alert } from '../components/UI.js';
 import { messagesAPI } from '../services/adminAPI.js';
 import { Message } from '../types/index.js';
 import { useAdmin } from '../hooks/useAdmin.js';

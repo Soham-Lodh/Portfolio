@@ -205,6 +205,15 @@ interface ProjectFormModalProps {
   onError: (error: any) => void;
 }
 
+interface ProjectFormData {
+  title: string;
+  description: string;
+  domain: Project['domain'];
+  technologies: string;
+  githubLink: string;
+  liveLink: string;
+}
+
 const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
   isOpen,
   project,
@@ -213,7 +222,7 @@ const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
   onSuccess,
   onError,
 }) => {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ProjectFormData>({
     title: '',
     description: '',
     domain: 'Web Development',
@@ -258,7 +267,7 @@ const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
       if (isEditing && project) {
         await projectAPI.edit(project._id, data);
       } else {
-        await projectAPI.add(data as any);
+        await projectAPI.add(data);
       }
 
       onSuccess();
@@ -304,7 +313,12 @@ const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
           <label className="block text-text-light mb-2 text-sm">Domain</label>
           <select
             value={formData.domain}
-            onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                domain: e.target.value as Project['domain'],
+              })
+            }
             className="w-full bg-bg-deep border border-accent-red/20 rounded-lg px-3 py-2 text-text-lightest text-sm"
           >
             <option>Web Development</option>

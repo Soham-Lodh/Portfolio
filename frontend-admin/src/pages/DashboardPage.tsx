@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Header } from '../components/Header.js';
 import { Sidebar } from '../components/Sidebar.js';
 import { LoadingSpinner, Alert } from '../components/UI.js';
-import { messagesAPI, projectAPI } from '../services/adminAPI.js';
+import { messagesAPI} from '../services/adminAPI.js';
 import { Project, Message } from '../types/index.js';
 import { useAdmin } from '../hooks/useAdmin.js';
 import { MessageSquare, Folder, TrendingUp } from 'lucide-react';
