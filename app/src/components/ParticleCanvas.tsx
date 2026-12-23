@@ -1,216 +1,192 @@
-import React, { useEffect, useRef } from 'react';
-import * as THREE from 'three';
+import { useEffect, useRef } from "react";
 
-const ParticleCanvas: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<THREE.Scene | null>(null);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-  const particlesRef = useRef<THREE.Points | null>(null);
-  const baseColorsRef = useRef<Float32Array | null>(null);
-  const twinkleSeedsRef = useRef<Float32Array | null>(null);
-  const twinkleSpeedsRef = useRef<Float32Array | null>(null);
-  const flashIntensityRef = useRef<Float32Array | null>(null);
-  const flashPhaseRef = useRef<Float32Array | null>(null);
+// Keep the original spherical distribution, 75° camera at (0, 1.5, 4) and
+// additive glow. Only time changes per frame. The GPU rotates and lights
+// the static points without a second JS download or per-frame buffer uploads.
+const vertex = `
+attribute vec3 position;
+attribute vec4 light;
+uniform float time, aspect, scale;
+varying lowp vec3 tint;
+void main() {
+  float yaw = time * 0.08;
+  float pitch = sin(time * 0.12) * 0.18;
+  vec3 p = position;
+  p.xz = mat2(cos(yaw), -sin(yaw), sin(yaw), cos(yaw)) * p.xz;
+  p.yz = mat2(cos(pitch), sin(pitch), -sin(pitch), cos(pitch)) * p.yz;
+  vec3 eye = vec3(0., 1.5, 4.);
+  vec3 back = normalize(eye);
+  float depth = dot(eye - p, back);
+  float y = dot(p.yz, vec2(back.z, -back.y));
+  gl_Position = vec4(1.30323 * vec2(p.x / aspect, y), depth - 0.2, depth);
+  gl_PointSize = clamp(scale / max(depth, 0.1), 1., 72.);
+  float twinkle = 0.76 + 0.22 * sin(time * light.z + light.w);
+  float flash = pow(max(0., sin(time * 0.7 + light.w)), 64.) * step(0.994, light.x);
+  tint = mix(vec3(0.647,0.651,1.), vec3(0.769,0.71,0.992), step(0.6, light.x))
+         * light.y * (twinkle + flash);
+}`;
+
+const fragment = `
+precision mediump float;
+varying lowp vec3 tint;
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.;
+  float glow = 0.74 * (1. - smoothstep(0.1, 0.56, r)) + 0.26 * (1. - smoothstep(0.42, 1., r));
+  gl_FragColor = vec4(tint * glow, glow) * 0.94;
+}`;
+
+function createField(gl: WebGLRenderingContext) {
+  const program = gl.createProgram()!;
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return;
+  }
+
+  const count = 3600;
+  const stars = new Float32Array(count * 7);
+  for (let i = 0; i < count; i++) {
+    const radius = 4.5 + Math.random() * 5.5;
+    const theta = Math.random() * Math.PI * 2;
+    const z = Math.random() * 2 - 1;
+    const ring = radius * Math.sqrt(1 - z * z);
+    stars.set([
+      ring * Math.cos(theta), ring * Math.sin(theta), radius * z,
+      Math.random(), 0.6 + Math.random() * 0.4,
+      0.8 + Math.random() * 1.8, Math.random() * Math.PI * 2,
+    ], i * 7);
+  }
+  gl.useProgram(program);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, stars, gl.STATIC_DRAW);
+  const bind = (name: string, size: number, offset: number) => {
+    const index = gl.getAttribLocation(program, name);
+    gl.enableVertexAttribArray(index);
+    gl.vertexAttribPointer(index, size, gl.FLOAT, false, 7 * 4, offset * 4);
+  };
+  bind("position", 3, 0);
+  bind("light", 4, 3);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  const aspect = gl.getUniformLocation(program, "aspect");
+  const scale = gl.getUniformLocation(program, "scale");
+  const time = gl.getUniformLocation(program, "time");
+  return {
+    resize(width: number, height: number) {
+      gl.viewport(0, 0, width, height);
+      gl.uniform1f(aspect, width / height);
+      gl.uniform1f(scale, 0.034 * height * (844 / height) ** 0.6);
+    },
+    draw(seconds: number) {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(time, seconds);
+      gl.drawArrays(gl.POINTS, 0, gl.canvas.width < 768 ? count / 2 : count);
+    },
+    dispose() {
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+    },
+  };
+}
+
+// A WebGL-disabled browser still gets a rotating background. Paint one
+// square star map and let CSS rotate it instead of running a CPU draw loop.
+function paintFallback(el: HTMLCanvasElement) {
+  const ctx = el.getContext("2d");
+  if (!ctx) return;
+  el.dataset.fallback = "";
+  el.width = el.height = 1536;
+  for (let i = 0; i < 2200; i++) {
+    ctx.fillStyle = Math.random() < 0.6 ? "#a5a6ff" : "#c4b5fd";
+    ctx.globalAlpha = 0.22 + Math.random() * 0.6;
+    const size = 0.6 + Math.random() ** 3 * 2;
+    ctx.fillRect(Math.random() * el.width, Math.random() * el.height, size, size);
+  }
+  return () => {
+    delete el.dataset.fallback;
+    ctx.clearRect(0, 0, el.width, el.height);
+  };
+}
+
+export default function ParticleCanvas({ active, reduced }: { active: boolean; reduced: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const start = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const el = canvas.current;
+    if (!el || reduced) return;
+    const gl = el.getContext("webgl", { antialias: false, depth: false });
+    if (!gl) return paintFallback(el);
 
-    // Scene setup
-    const scene = new THREE.Scene();
-    sceneRef.current = scene;
-
-    const camera = new THREE.PerspectiveCamera(
-      75,
-      containerRef.current.clientWidth / containerRef.current.clientHeight,
-      0.1,
-      1000
-    );
-    camera.position.set(0, 1.5, 4);
-    camera.lookAt(0, 0, 0);
-
-    // Renderer
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    } catch {
-      // The HTML portfolio remains usable on devices without WebGL.
-      return;
-    }
-    renderer.setSize(containerRef.current.clientWidth, containerRef.current.clientHeight);
-    renderer.setClearColor(0x09090f, 0);
-    containerRef.current.appendChild(renderer.domElement);
-    rendererRef.current = renderer;
-
-    // Particle field
-    const particleCount = window.innerWidth < 768 ? 1800 : 3600;
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-    const baseColors = new Float32Array(particleCount * 3);
-    const twinkleSeeds = new Float32Array(particleCount);
-    const twinkleSpeeds = new Float32Array(particleCount);
-    const flashIntensity = new Float32Array(particleCount);
-    const flashPhase = new Float32Array(particleCount);
-
-    for (let i = 0; i < particleCount * 3; i += 3) {
-      const particleIndex = i / 3;
-      const radius = 4.5 + Math.random() * 5.5;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 2 - 1);
-
-      positions[i] = radius * Math.sin(phi) * Math.cos(theta);
-      positions[i + 1] = radius * Math.sin(phi) * Math.sin(theta);
-      positions[i + 2] = radius * Math.cos(phi);
-
-      const starTint = Math.random() > 0.6 ? 0xc4b5fd : 0xa5a6ff;
-      const color = new THREE.Color(starTint);
-      const brightness = 0.6 + Math.random() * 0.4;
-
-      colors[i] = color.r * brightness;
-      colors[i + 1] = color.g * brightness;
-      colors[i + 2] = color.b * brightness;
-
-      baseColors[i] = colors[i];
-      baseColors[i + 1] = colors[i + 1];
-      baseColors[i + 2] = colors[i + 2];
-
-      twinkleSeeds[particleIndex] = Math.random() * Math.PI * 2;
-      twinkleSpeeds[particleIndex] = 0.8 + Math.random() * 1.8;
-      flashIntensity[particleIndex] = 0;
-      flashPhase[particleIndex] = Math.random() * Math.PI * 2;
-    }
-
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-    baseColorsRef.current = baseColors;
-    twinkleSeedsRef.current = twinkleSeeds;
-    twinkleSpeedsRef.current = twinkleSpeeds;
-    flashIntensityRef.current = flashIntensity;
-    flashPhaseRef.current = flashPhase;
-
-    // A single sprite keeps the core sharp while fading the halo on near stars.
-    const sprite = document.createElement('canvas');
-    sprite.width = sprite.height = 64;
-    const ctx = sprite.getContext('2d')!;
-    const glow = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    glow.addColorStop(0, '#fff');
-    glow.addColorStop(0.22, 'rgba(255,255,255,0.94)');
-    glow.addColorStop(0.52, 'rgba(255,255,255,0.26)');
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 64, 64);
-    const starTexture = new THREE.CanvasTexture(sprite);
-    // PointsMaterial scales with viewport height. Keep stars visible in landscape.
-    const starSize = (height: number) => 0.068 * (844 / Math.max(1, height)) ** 0.6;
-
-    const material = new THREE.PointsMaterial({
-      map: starTexture,
-      color: 0xffffff,
-      size: starSize(containerRef.current.clientHeight),
-      sizeAttenuation: true,
-      transparent: true,
-      opacity: 0.94,
-      vertexColors: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-
-    const particles = new THREE.Points(geometry, material);
-    scene.add(particles);
-    particlesRef.current = particles;
-
-    // Ambient light
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-    scene.add(ambientLight);
-
-    // Animation loop
-    const clock = new THREE.Clock();
-    let flashCursor = 0;
-    let animationFrameId = 0;
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
-
-      if (particlesRef.current && geometry.attributes.color && baseColorsRef.current && twinkleSeedsRef.current && twinkleSpeedsRef.current && flashIntensityRef.current && flashPhaseRef.current) {
-        const positionsAttribute = geometry.attributes.position as THREE.BufferAttribute;
-        const colorsAttribute = geometry.attributes.color as THREE.BufferAttribute;
-        const positionsArray = positionsAttribute.array as Float32Array;
-        const colorsArray = colorsAttribute.array as Float32Array;
-        const baseColorsArray = baseColorsRef.current;
-        const twinkleSeedsArray = twinkleSeedsRef.current;
-        const twinkleSpeedsArray = twinkleSpeedsRef.current;
-        const flashIntensityArray = flashIntensityRef.current;
-        const flashPhaseArray = flashPhaseRef.current;
-
-        particlesRef.current.rotation.y = elapsed * 0.08;
-        particlesRef.current.rotation.x = Math.sin(elapsed * 0.12) * 0.18;
-
-        if (Math.random() > 0.965) {
-          flashCursor = (flashCursor + Math.floor(Math.random() * 11) + 3) % particleCount;
-          flashIntensityArray[flashCursor] = 1;
-          flashPhaseArray[flashCursor] = Math.random() * Math.PI * 2;
-        }
-
-        for (let i = 0; i < particleCount; i += 1) {
-          const index = i * 3;
-          const twinkle = 0.76 + Math.sin(elapsed * twinkleSpeedsArray[i] + twinkleSeedsArray[i]) * 0.22;
-          const flash = flashIntensityArray[i] > 0
-            ? flashIntensityArray[i] * (0.75 + 0.25 * Math.sin(elapsed * 10 + flashPhaseArray[i]))
-            : 0;
-          const intensity = twinkle + flash;
-
-          colorsArray[index] = Math.min(1, baseColorsArray[index] * intensity + flash * 0.3);
-          colorsArray[index + 1] = Math.min(1, baseColorsArray[index + 1] * intensity + flash * 0.28);
-          colorsArray[index + 2] = Math.min(1, baseColorsArray[index + 2] * intensity + flash * 0.4);
-
-          if (flashIntensityArray[i] > 0) {
-            flashIntensityArray[i] = Math.max(0, flashIntensityArray[i] - 0.02);
-          }
-
-          positionsArray[index + 1] += Math.sin(elapsed * 0.15 + flashPhaseArray[i]) * 0.00002;
-        }
-
-        colorsAttribute.needsUpdate = true;
-        positionsAttribute.needsUpdate = true;
-      }
-
-      renderer.render(scene, camera);
+    let field = createField(gl);
+    let raf = 0;
+    let elapsed = 0;
+    let last = 0;
+    let running = false;
+    const resize = () => {
+      el.width = Math.max(1, el.clientWidth);
+      el.height = Math.max(1, el.clientHeight);
+      field?.resize(el.width, el.height);
+      field?.draw(elapsed);
     };
-    animationFrameId = requestAnimationFrame(animate);
-
-    // Handle resize
-    const handleResize = () => {
-      if (!containerRef.current) return;
-      const width = containerRef.current.clientWidth;
-      const height = containerRef.current.clientHeight;
-
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-      material.size = starSize(height);
+    const tick = (now: number) => {
+      elapsed += Math.min((now - last) / 1000, 0.05);
+      last = now;
+      field?.draw(elapsed);
+      raf = requestAnimationFrame(tick);
     };
-
-    window.addEventListener('resize', handleResize);
-
+    const resume = () => {
+      cancelAnimationFrame(raf);
+      if (!running || document.hidden || !field || gl.isContextLost()) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const lost = (event: Event) => {
+      event.preventDefault();
+      cancelAnimationFrame(raf);
+    };
+    const restore = () => {
+      field = createField(gl);
+      resize();
+      resume();
+    };
+    // Paint once under the opaque signature and reuse that frame during
+    // the dissolve. No continuous GPU work while the intro covers the page.
+    resize();
+    start.current = () => {
+      running = true;
+      resume();
+    };
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", resume);
+    el.addEventListener("webglcontextlost", lost);
+    el.addEventListener("webglcontextrestored", restore);
     return () => {
-      window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(animationFrameId);
-      containerRef.current?.removeChild(renderer.domElement);
-      geometry.dispose();
-      starTexture.dispose();
-      material.dispose();
-      renderer.dispose();
+      start.current = null;
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", resume);
+      el.removeEventListener("webglcontextlost", lost);
+      el.removeEventListener("webglcontextrestored", restore);
+      cancelAnimationFrame(raf);
+      field?.dispose();
     };
-  }, []);
+  }, [reduced]);
+
+  useEffect(() => {
+    if (active) start.current?.();
+  }, [active, reduced]);
 
   return (
-    <div
-      ref={containerRef}
-      className="fixed inset-0 z-0 pointer-events-none"
-      aria-hidden="true"
-    />
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <canvas ref={canvas} className="star-field h-full w-full" data-active={active} />
+    </div>
   );
-};
-
-export default ParticleCanvas;
+}

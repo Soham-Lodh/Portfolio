@@ -124,10 +124,15 @@ function clamp(value: number, min: number, max: number) {
 
 type Props = {
   projects: Project[];
+  searching?: boolean;
 };
 
-export default function Bookshelf({ projects }: Props) {
-  const reduce = useReducedMotion() ?? false;
+export default function Bookshelf({ projects, searching = false }: Props) {
+  // Match the prerendered book faces until hydration finishes. The flat
+  // reduced-motion layout omits the shade elements, changing the DOM.
+  const [mounted, setMounted] = useState(false);
+  const prefersReduced = useReducedMotion();
+  const reduce = searching || (mounted && !!prefersReduced);
   const canHover = useHoverCapable();
   const [active, setActive] = useState<string | null>(projects[0]._id);
   const [closingId, setClosingId] = useState<string | null>(null);
@@ -212,7 +217,6 @@ export default function Bookshelf({ projects }: Props) {
   } | null>(null);
   const closeReader = useCallback(() => setReader(null), []);
   // Portals open after hydration, so the server markup and the first client render agree.
-  const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
@@ -328,7 +332,7 @@ export default function Bookshelf({ projects }: Props) {
 
   const [hoverId, setHoverId] = useState<string | null>(null);
   // Neighbours make room as the open book turns, so they share its lag.
-  const slide = reduce ? INSTANT : { ...TURN, delay: openIndex >= 0 ? LAG : 0 };
+  const slide = reduce || !frameWidth ? INSTANT : { ...TURN, delay: openIndex >= 0 ? LAG : 0 };
 
   return (
     <div ref={rootRef} className="project-library">

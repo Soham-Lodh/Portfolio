@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type ArcItem = {
   /** The picture. */
@@ -14,6 +14,8 @@ export type ArcItem = {
 type Props = {
   id?: string;
   items: ArcItem[];
+  /** Show local matches as links without rebuilding the WebGL scene per key. */
+  results?: ArcItem[];
   /** How far the strip curves when you scroll fast. 0 keeps it flat. */
   curve?: number;
   /** How far the pictures split into colour at speed. 0 for none. */
@@ -142,6 +144,7 @@ void main() {
 export function ArcGallery({
   id,
   items,
+  results,
   curve = 1,
   split = 1,
   parallax = 1,
@@ -157,6 +160,7 @@ export function ArcGallery({
   children,
   className = "",
 }: Props) {
+  const [fallback, setFallback] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const settings = useRef({ curve, split, parallax, contain, autoAdvance, topInset });
@@ -171,9 +175,16 @@ export function ArcGallery({
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let dispose: (() => void) | undefined;
 
+    if (reduced) {
+      setFallback(true);
+      return;
+    }
     const start = () => {
     const gl = el.getContext("webgl2", { premultipliedAlpha: true, antialias: true });
-    if (!gl) return;
+    if (!gl) {
+      setFallback(true);
+      return;
+    }
     const n = items.length;
 
     // The program and one finely divided plane, shared by every panel, so it can bend smoothly.
@@ -313,6 +324,7 @@ export function ArcGallery({
     const paintAll = () => items.forEach((_, i) => paint(i));
 
     const layout = () => {
+      if (!pane.clientWidth || !pane.clientHeight) return;
       W = pane.clientWidth;
       H = pane.clientHeight;
       dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -523,14 +535,6 @@ export function ArcGallery({
     io.observe(pane);
 
     layout();
-    const loaders = pictures.map((img, i) => {
-      const fn = () => {
-        upload(i);
-        wake();
-      };
-      img.addEventListener("load", fn);
-      return fn;
-    });
     // The reveal starts once the pictures and the type are ready, so nothing pops in half drawn.
     Promise.all([document.fonts.ready, ...pictures.map((img) => img.decode().catch(() => undefined))]).then(() => {
       if (disposed) return;
@@ -542,6 +546,7 @@ export function ArcGallery({
     born = Infinity;
     let timer = 0;
     const ro = new ResizeObserver(() => {
+      if (pane.clientWidth === W && pane.clientHeight === H) return;
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         layout();
@@ -652,7 +657,6 @@ export function ArcGallery({
     return () => {
       disposed = true;
       stopAuto();
-      pictures.forEach((img, i) => img.removeEventListener("load", loaders[i]));
       cancelAnimationFrame(raf);
       io.disconnect();
       clearTimeout(timer);
@@ -694,9 +698,10 @@ export function ArcGallery({
     };
   }, [items, accent, ink, titleWeight, captionWeight, ratio]);
 
+  const showLinks = fallback || results !== undefined;
   return (
     <section id={id} className={`relative ${className}`}>
-      <div ref={panel} className="relative h-svh touch-pan-y overflow-hidden select-none">
+      <div ref={panel} hidden={showLinks} className="arc-stage relative touch-pan-y overflow-hidden select-none">
         {children}
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" />
         {cursor && (
@@ -704,12 +709,24 @@ export function ArcGallery({
             {cursor}
           </div>
         )}
-        <ul className="sr-only">
-          {items.map((it, i) => (
-            <li key={i}>{it.href ? <a href={it.href}>{`${it.title}. ${it.caption ?? ""}`}</a> : `${it.title}. ${it.caption ?? ""}`}</li>
-          ))}
-        </ul>
       </div>
+      <ul
+        className={showLinks ? "certificate-results" : "sr-only"}
+        onFocus={() => {
+          // Keyboard users need a visible target instead of a canvas hit area.
+          if (!showLinks) setFallback(true);
+        }}
+      >
+        {(results ?? items).map(it => (
+          <li key={it.image}>
+            <a href={it.href} target="_blank" rel="noopener noreferrer">
+              <span className="block font-semibold text-accent">{it.title}</span>
+              {showLinks && <img src={it.image} alt="" loading="lazy" />}
+              <span className="block text-base text-pearl">{it.caption}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
