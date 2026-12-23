@@ -60,7 +60,7 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-bg-deep">
       <Sidebar />
-      <div className="flex-1 ml-64">
+      <div className="admin-content flex-1 ml-64">
         <Header title="Projects" onLogout={logout} />
         <main className="max-w-7xl mx-auto px-6 py-8">
           {/* Alerts */}
@@ -145,14 +145,14 @@ export const ProjectsPage: React.FC = () => {
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleEdit(project)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-lavender/15 hover:bg-lavender/25 text-lavender rounded-lg transition-colors"
                     >
                       <Edit2 size={16} />
                       <span>Edit</span>
                     </button>
                     <button
                       onClick={() => handleDelete(project._id)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-accent/15 hover:bg-accent/25 text-accent rounded-lg transition-colors"
                     >
                       <Trash2 size={16} />
                       <span>Delete</span>

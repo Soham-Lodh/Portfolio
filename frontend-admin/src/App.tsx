@@ -3,7 +3,9 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from 'react-router-dom';
+import { useEffect } from 'react';
 import LoginPage from './pages/LoginPage.js';
 import DashboardPage from './pages/DashboardPage.js';
 import ProjectsPage from './pages/ProjectsPage.js';
@@ -13,7 +15,28 @@ import ProtectedRoute from './components/ProtectedRoute.js';
 function App() {
   return (
     <Router>
-      <Routes>
+      <AppRoutes />
+    </Router>
+  );
+}
+
+function AppRoutes() {
+  const { pathname: location } = useLocation();
+
+  useEffect(() => {
+    const pageName =
+      location === '/projects'
+        ? 'Projects'
+        : location === '/messages'
+          ? 'Messages'
+          : location === '/login'
+            ? 'Login'
+            : 'Dashboard';
+    document.title = `${pageName} | Soham Lodh Portfolio Admin`;
+  }, [location]);
+
+  return (
+    <Routes>
         <Route path="/login" element={<LoginPage />} />
 
         {/* Protected Routes */}
@@ -45,8 +68,7 @@ function App() {
         {/* Default Route */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </Router>
+    </Routes>
   );
 }
 

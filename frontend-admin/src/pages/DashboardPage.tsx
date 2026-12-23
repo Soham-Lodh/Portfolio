@@ -49,7 +49,7 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-bg-deep">
       <Sidebar />
-      <div className="flex-1 ml-64">
+      <div className="admin-content flex-1 ml-64">
         <Header title="Dashboard" onLogout={logout} />
         <main className="max-w-7xl mx-auto px-6 py-8">
           {error && <Alert type="error" message={error} />}

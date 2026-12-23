@@ -67,7 +67,7 @@ export const MessagesPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-bg-deep">
       <Sidebar />
-      <div className="flex-1 ml-64">
+      <div className="admin-content flex-1 ml-64">
         <Header title="Messages" onLogout={logout} />
         <main className="max-w-7xl mx-auto px-6 py-8">
           {/* Alerts */}
@@ -134,14 +134,14 @@ export const MessagesPage: React.FC = () => {
                     <div className="flex gap-2 flex-shrink-0">
                       <button
                         onClick={() => handleViewMessage(message)}
-                        className="p-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-colors"
+                        className="p-2 bg-lavender/15 hover:bg-lavender/25 text-lavender rounded-lg transition-colors"
                         title="View message"
                       >
                         <Eye size={16} />
                       </button>
                       <button
                         onClick={() => handleDelete(message._id)}
-                        className="p-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors"
+                        className="p-2 bg-accent/15 hover:bg-accent/25 text-accent rounded-lg transition-colors"
                         title="Delete message"
                       >
                         <Trash2 size={16} />

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert, LoadingSpinner } from '../components/UI.js';
 import { useAdmin } from '../hooks/useAdmin.js';
 import { Lock, Mail } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo.js';
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -23,12 +24,13 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-deep flex items-center justify-center px-4">
+    <div className="relative min-h-screen bg-obsidian flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         {/* Logo/Title */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-text-lightest mb-2">Admin Panel</h1>
-          <p className="text-text-light">Manage your portfolio</p>
+          <div className="mb-5 flex justify-center"><BrandLogo /></div>
+          <h1 className="text-4xl font-bold text-pearl mb-2">Portfolio Admin</h1>
+          <p className="text-silver">Secure workspace for Soham Lodh</p>
         </div>
 
         {/* Login Card */}
@@ -92,8 +94,8 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-text-light text-sm mt-6">
-          © 2024 Portfolio Admin. All rights reserved.
+        <p className="text-center text-silver text-sm mt-6">
+          © {new Date().getFullYear()} Soham Lodh. All rights reserved.
         </p>
       </div>
     </div>

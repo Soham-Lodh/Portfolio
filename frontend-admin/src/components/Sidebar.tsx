@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Folders, Mail } from 'lucide-react';
+import BrandLogo from './BrandLogo.js';
 
 export const Sidebar: React.FC = () => {
   const menuItems = [
@@ -22,7 +23,12 @@ export const Sidebar: React.FC = () => {
   ];
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-bg-deep border-r border-accent-red/20 pt-20">
+    <aside className="admin-sidebar fixed left-0 top-0 z-40 h-screen w-64 border-r border-charcoal bg-obsidian pt-5">
+      <div className="px-5 pb-6">
+        <NavLink to="/dashboard" aria-label="Soham Lodh admin dashboard">
+          <BrandLogo />
+        </NavLink>
+      </div>
       <nav className="flex flex-col gap-2 p-4">
         {menuItems.map((item) => (
           <NavLink

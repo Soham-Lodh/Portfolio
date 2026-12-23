@@ -3,15 +3,24 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'bg-deep': '#0a0e27',
-        'bg-mid': '#1a1f3a',
-        'accent-red': '#00d9ff',
-        'text-light': '#b0bec5',
-        'text-lightest': '#eceff1',
-        'text-dark': '#000000'
+        obsidian: 'oklch(var(--obsidian) / <alpha-value>)',
+        graphite: 'oklch(var(--graphite) / <alpha-value>)',
+        elevated: 'oklch(var(--dark-slate) / <alpha-value>)',
+        charcoal: 'oklch(var(--charcoal) / <alpha-value>)',
+        accent: 'oklch(var(--periwinkle) / <alpha-value>)',
+        lavender: 'oklch(var(--lavender) / <alpha-value>)',
+        silver: 'oklch(var(--silver) / <alpha-value>)',
+        pearl: 'oklch(var(--pearl) / <alpha-value>)',
+        // Legacy aliases keep the existing admin components on the shared theme.
+        'bg-deep': 'oklch(var(--obsidian) / <alpha-value>)',
+        'bg-mid': 'oklch(var(--graphite) / <alpha-value>)',
+        'accent-red': 'oklch(var(--periwinkle) / <alpha-value>)',
+        'text-light': 'oklch(var(--silver) / <alpha-value>)',
+        'text-lightest': 'oklch(var(--pearl) / <alpha-value>)',
+        'text-dark': 'oklch(var(--obsidian) / <alpha-value>)'
       },
       fontFamily: {
-        sans: ['Space Grotesk', 'sans-serif'],
+        sans: ['Space Grotesk Variable', 'sans-serif'],
         playfair: ['Playfair Display', 'serif'],
       },
       fontSize: {

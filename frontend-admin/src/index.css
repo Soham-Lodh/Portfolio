@@ -1,15 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Playfair+Display:ital@0;1&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-deep: #0a0e27;
-  --bg-mid: #1a1f3a;
-  --accent-red: #00d9ff;
-  --text-light: #b0bec5;
-  --text-lightest: #eceff1;
-  --text-dark: #000000;
+  color-scheme: dark;
+  /* These tokens mirror the public portfolio theme. */
+  --obsidian: 14.2983% .013059 284.629;
+  --graphite: 19.6228% .020016 284.405;
+  --dark-slate: 23.7508% .026717 284.182;
+  --charcoal: 28.7646% .027282 284.556;
+  --periwinkle: 75.9413% .126756 282.458;
+  --lavender: 81.1162% .101287 293.571;
+  --silver: 71.5495% .028828 285.649;
+  --pearl: 96.8286% .005308 286.300;
+
+  --background: oklch(var(--obsidian));
+  --surface: oklch(var(--graphite));
+  --raised: oklch(var(--dark-slate));
+  --edge: oklch(var(--charcoal) / .9);
+  --accent: oklch(var(--periwinkle));
+  --secondary: oklch(var(--lavender));
+  --body: oklch(var(--silver));
+  --heading: oklch(var(--pearl));
 }
 
 * {
@@ -23,10 +35,28 @@ html {
 }
 
 body {
-  background-color: var(--bg-deep);
-  color: var(--text-light);
-  font-family: 'Space Grotesk', sans-serif;
-  overflow-x: hidden;
+  background-color: var(--background);
+  color: var(--body);
+  font-family: 'Space Grotesk Variable', sans-serif;
+  overflow-x: clip;
+  min-width: 320px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  color: var(--heading);
+  background: oklch(var(--periwinkle) / .36);
+}
+
+:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 4px;
 }
 
 /* Custom Scrollbar */
@@ -35,27 +65,24 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-deep);
+  background: var(--background);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--accent-red);
+  background: var(--accent);
   border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(245, 89, 81, 0.8);
+  background: var(--secondary);
 }
 
 /* Liquid Glass Utility */
 .liquid-glass {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: none;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
   position: relative;
   overflow: hidden;
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
 }
 
 .liquid-glass::before {
@@ -64,13 +91,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(
-    160deg,
-    rgba(0, 217, 255, 0.4) 0%,
-    rgba(255, 255, 255, 0.08) 30%,
-    rgba(255, 255, 255, 0) 60%,
-    rgba(0, 217, 255, 0.2) 100%
-  );
+  background: linear-gradient(160deg, oklch(var(--periwinkle) / .24), transparent 48%, oklch(var(--lavender) / .14));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -78,7 +99,62 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: var(--text-lightest);
+  color: var(--heading);
   font-weight: 700;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Space Grotesk Variable', sans-serif;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  color: var(--heading);
+}
+
+.brand-logo img {
+  width: 2.3rem;
+  height: 2.3rem;
+  flex: 0 0 auto;
+  border-radius: .7rem;
+  box-shadow: 0 0 24px oklch(var(--periwinkle) / .2);
+}
+
+.brand-logo__name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  letter-spacing: .01em;
+}
+
+@media (max-width: 767px) {
+  .admin-sidebar {
+    width: 100%;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--edge);
+    padding-top: .75rem;
+  }
+
+  .admin-sidebar > div {
+    display: none;
+  }
+
+  .admin-sidebar nav {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: .25rem;
+    padding: .5rem;
+  }
+
+  .admin-sidebar nav a {
+    flex: 1;
+    justify-content: center;
+    padding: .65rem .5rem;
+    font-size: .75rem;
+  }
+
+  .admin-content {
+    margin-left: 0;
+    padding-bottom: 5rem;
+  }
 }

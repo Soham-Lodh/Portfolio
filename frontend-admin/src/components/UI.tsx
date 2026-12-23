@@ -9,8 +9,8 @@ interface AlertProps {
 
 export const Alert: React.FC<AlertProps> = ({ type, message, onClose }) => {
   const bgColor = {
-    success: 'bg-green-500/10 border-green-500/20 text-green-400',
-    error: 'bg-red-500/10 border-red-500/20 text-red-400',
+    success: 'bg-lavender/10 border-lavender/20 text-lavender',
+    error: 'bg-accent/10 border-accent/20 text-accent',
     info: 'bg-accent-red/10 border-accent-red/20 text-accent-red',
   };
 
