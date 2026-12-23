@@ -1,0 +1,146 @@
+// Run after npm run build. Set CHROMIUM_PATH to use a system installation.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+
+const html = await readFile("dist/index.html", "utf8");
+const snapshot = JSON.parse(html.match(/id="project-data">([^<]+)/)[1]);
+const projects = snapshot?.length ? snapshot : [
+  { _id: "1", title: "Weather", domain: "Web Development", technologies: ["React"], description: "Forecasts" },
+  { _id: "2", title: "Classifier", domain: "AI/ML", technologies: ["Python"], description: "Predictions" },
+];
+const server = await preview({ preview: { host: "127.0.0.1", port: 0, open: false } });
+const url = `http://127.0.0.1:${server.httpServer.address().port}/`;
+const errors = [];
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ["--enable-unsafe-swiftshader"],
+});
+
+async function load(options, delayed = false) {
+  const page = await browser.newPage(options);
+  page.setDefaultTimeout(10000);
+  page.on("pageerror", error => errors.push(error.message));
+  let requests = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route("**/user/projects*", async route => {
+    requests++;
+    if (delayed) await gate;
+    await route.fulfill({ json: { projects } });
+  });
+  if (delayed) {
+    // Exercise a cold client load even when the build embedded a snapshot.
+    await page.route(url, route => route.fulfill({
+      contentType: "text/html",
+      body: html.replace(/<div id="root">[\s\S]*?id="project-data">[^<]*<\/script>/, '<div id="root"></div>'),
+    }));
+  }
+  if (delayed) {
+    await page.addInitScript(() => {
+      const prototype = WebGLRenderingContext.prototype;
+      const draw = prototype.drawArrays;
+      prototype.drawArrays = function (...args) {
+        if (this.canvas.matches(".star-field") && document.querySelector(".signature-intro")) {
+          window.paintedUnderSignature = true;
+        }
+        return draw.apply(this, args);
+      };
+    });
+  }
+  await page.goto(url);
+  return { page, release, requests: () => requests };
+}
+
+async function verifySearch(page, section, term, selector, count) {
+  const root = page.locator("#" + section);
+  await root.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  const button = root.getByRole("button", { name: "Search " + section });
+  const field = root.getByRole("searchbox");
+  await button.click();
+  assert(await field.evaluate(el => el === document.activeElement));
+  await field.fill(term);
+  assert.equal(await root.locator(selector).count(), count, section + " local results");
+  const rect = await field.boundingBox();
+  assert(rect.x >= 0 && rect.x + rect.width <= page.viewportSize().width);
+  await field.fill("no-such-item-98765");
+  assert.equal(await root.locator(selector).count(), 0);
+  assert(await root.getByText("No " + section + " found").isVisible());
+  await root.getByRole("button", { name: "Show all " + section }).click();
+  assert.equal(await field.inputValue(), "");
+  await field.press("Escape");
+  assert.equal(await button.getAttribute("aria-expanded"), "false");
+  assert(await button.evaluate(el => el === document.activeElement));
+}
+
+async function verifyEmail(page, section) {
+  const trigger = page.locator(section + ' a[href^="mailto:"]');
+  await trigger.tap();
+  const dialog = page.getByRole("dialog", { name: "Email Soham" });
+  await dialog.waitFor();
+  const recipient = await dialog.locator("#email-address").innerText();
+  const gmail = new URL(await dialog.getByRole("link", { name: "Open Gmail" }).getAttribute("href"));
+  assert.equal(gmail.origin, "https://mail.google.com");
+  assert.equal(gmail.searchParams.get("view"), "cm");
+  assert.equal(gmail.searchParams.get("to"), recipient);
+  const mail = dialog.getByRole("link", { name: "Open default mail app" });
+  assert.equal(await mail.getAttribute("href"), `mailto:${recipient}`);
+  assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.keyboard.press("Escape");
+  assert(!await dialog.isVisible());
+}
+
+try {
+  const book = projects[0];
+  const term = book.title.toLowerCase();
+  const matches = projects.filter(p => term.split(/\s+/).every(word =>
+    [p.title, p.domain, ...p.technologies].join(" ").toLowerCase().includes(word)));
+  const cold = await load({ viewport: { width: 1024, height: 768 } }, true);
+  const { page } = cold;
+  await page.waitForSelector("[data-shelf-skeleton]", { state: "attached" });
+  await page.waitForFunction(() => document.querySelector("#portfolio").inert);
+  const stars = page.locator(".star-field");
+  assert(await stars.evaluate(el => el.width === innerWidth && window.paintedUnderSignature));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".signature-intro", { state: "detached" });
+  await page.addStyleTag({ content: ".handoff[data-reveal] > * { animation-play-state: paused !important }" });
+  cold.release();
+  await page.waitForSelector(".handoff-glint", { state: "attached" });
+  assert.equal(await page.locator(".handoff-glint").count(), 2);
+  assert.equal(await page.locator("[data-project-book]").count(), projects.length);
+  assert(await page.locator(".handoff[data-reveal]").evaluateAll(nodes => nodes.every(node => {
+    const [placeholder, content, glint] = node.children;
+    const animations = [placeholder, content, glint].map(el => el.getAnimations()[0]);
+    for (const a of animations) a.currentTime = a.effect.getTiming().duration / 2;
+    const a = getComputedStyle(placeholder);
+    const b = getComputedStyle(content);
+    return a.maskImage !== b.maskImage && a.maskPosition === b.maskPosition &&
+      a.maskPosition === getComputedStyle(glint).backgroundPosition;
+  })));
+  await page.evaluate(() => document.querySelectorAll(".handoff[data-reveal] > *")
+    .forEach(el => el.getAnimations()[0].finish()));
+  await page.waitForSelector(".handoff-placeholder", { state: "detached" });
+  await verifySearch(page, "projects", term, "[data-project-book]", matches.length);
+  await verifySearch(page, "certifications", "GOOGLE 2025", ".certificate-results li", 1);
+  assert.equal(cold.requests(), 1);
+  await page.close();
+  console.log("Passed cold load, handoff and gallery search");
+
+  const warm = await load({ reducedMotion: "reduce", hasTouch: true });
+  await warm.page.waitForSelector(".signature-intro", { state: "detached" });
+  for (const [width, height] of [[320,568], [390,844], [844,390], [768,1024], [1024,768], [1440,900], [1920,1080]]) {
+    await warm.page.setViewportSize({ width, height });
+    await verifySearch(warm.page, "projects", term, "[data-project-book]", matches.length);
+    await verifySearch(warm.page, "certifications", "postman", ".certificate-results li", 1);
+    await verifyEmail(warm.page, "#contact");
+    await verifyEmail(warm.page, "footer");
+    assert(await warm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log(`Passed ${width} × ${height}`);
+  }
+  assert.equal(warm.requests(), 1, "Typing must never issue API requests");
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+  await server.close();
+}

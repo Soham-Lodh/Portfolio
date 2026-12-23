@@ -12,6 +12,7 @@ import {
 import { SiLeetcode } from "react-icons/si";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
+import EmailOptions, { openEmailOptions } from "./components/EmailOptions";
 import CursorEffects from "./components/CursorEffects";
 import SkillSection from "./components/Skills";
 import { contactAPI, type Project } from "./api";
@@ -20,6 +21,8 @@ import Experience from "./components/Experience";
 import Education from "./components/Education";
 import "../index.css";
 import { signaturePath } from "./signature";
+import SkeletonHandoff from "./components/SkeletonHandoff";
+import ParticleCanvas from "./components/ParticleCanvas";
 import LoadingScreen from "./components/LoadingScreen";
 import Certifications from "./components/Certifications";
 import {
@@ -29,8 +32,6 @@ import {
   CONTACT_LINKS,
   SOCIAL_LINKS,
 } from "./data/portfolio";
-
-const ParticleCanvas = React.lazy(() => import("./components/ParticleCanvas"));
 
 const CONTACT_ICONS: Record<
   string,
@@ -355,14 +356,13 @@ const About = ({ liveProjects }: { liveProjects: number | null }) => {
               className="liquid-glass rounded-2xl p-5 sm:p-6"
             >
               <p className="text-[26px] font-bold tracking-tight text-accent">
-                {liveProjects !== null ? (
-                  `${liveProjects}`
-                ) : (
-                  <span
-                    className="skeleton-bar inline-block h-[0.78em] w-[1.5em] rounded align-middle"
-                    aria-hidden="true"
-                  />
-                )}
+                <SkeletonHandoff
+                  inline
+                  loading={liveProjects === null}
+                  placeholder={<span className="skeleton-bar block h-[0.78em] w-full rounded" aria-hidden="true" />}
+                >
+                  {liveProjects}
+                </SkeletonHandoff>
               </p>
               <p className="text-silver text-xs mt-2">Live Projects</p>
             </motion.div>
@@ -486,7 +486,7 @@ const Contact = () => {
         Let's Build Something
       </motion.h2>
 
-      <div className="grid md:grid-cols-2 gap-12">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         {/* Left Column */}
         <div>
           <motion.p
@@ -506,13 +506,15 @@ const Contact = () => {
                 <motion.a
                   key={label}
                   href={href}
+                  onClick={label === "Email" ? openEmailOptions : undefined}
+                  aria-haspopup={label === "Email" ? "dialog" : undefined}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
                   initial={{ opacity: 0, x: -30 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ delay: i * 0.1 }}
-                  className="flex items-center gap-4 group"
+                  className="flex min-h-11 items-center gap-4 group"
                 >
                   <div className="liquid-glass shrink-0 w-9 h-9 rounded-full flex items-center justify-center group-hover:text-accent transition-colors">
                     <Icon
@@ -648,6 +650,8 @@ const Footer = () => {
                 <a
                   key={label}
                   href={href}
+                  onClick={label === "Email" ? openEmailOptions : undefined}
+                  aria-haspopup={label === "Email" ? "dialog" : undefined}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
                   aria-label={label}
@@ -704,11 +708,7 @@ export default function App({ initialProjects }: { initialProjects?: Project[] }
 
   return (
     <div className="relative isolate w-full bg-transparent">
-      {!showLoading && !reduced && (
-        <React.Suspense fallback={null}>
-          <ParticleCanvas />
-        </React.Suspense>
-      )}
+      <ParticleCanvas active={!showLoading} reduced={reduced} />
       {finePointer && !reduced && <CursorEffects active={!showLoading} />}
       {showLoading && <LoadingScreen onLoadingComplete={finishIntro} />}
       <div id="portfolio" className="relative">
@@ -727,6 +727,7 @@ export default function App({ initialProjects }: { initialProjects?: Project[] }
           <Contact />
         </main>
         <Footer />
+        <EmailOptions />
       </div>
     </div>
   );

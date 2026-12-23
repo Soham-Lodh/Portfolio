@@ -148,11 +148,13 @@ export const CERTIFICATIONS: CertificationItem[] = [
   },
 ];
 
+export const EMAIL_ADDRESS = "sohamlodh06@gmail.com";
+
 export const CONTACT_LINKS: ContactLink[] = [
   {
     label: "Email",
-    value: "sohamlodh06@gmail.com",
-    href: "mailto:sohamlodh06@gmail.com",
+    value: EMAIL_ADDRESS,
+    href: `mailto:${EMAIL_ADDRESS}`,
   },
   {
     label: "GitHub",
