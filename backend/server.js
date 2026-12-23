@@ -28,7 +28,7 @@ app.use(express.json());
 
 app.use(
   cors({
-    origin: ["http://localhost:5173","http://localhost:5174","https://portfolio-soham-lodh.vercel.app","https://sohamlodh.antideploy.com"],
+    origin: ["http://localhost:5173","http://localhost:5174","https://portfolio-soham-lodh.vercel.app","https://sohamlodh.antideploy.com","https://portfolio-admin-theta-orcin.vercel.app"],
     credentials: true,
   })
 );
