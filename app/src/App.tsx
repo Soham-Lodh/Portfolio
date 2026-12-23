@@ -1,36 +1,31 @@
 import React, { useState, useEffect } from "react";
 import {
-  Menu,
-  X,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
   Download,
   Github,
   Linkedin,
   Mail,
-  Loader2,
+  MapPin,
   Check,
 } from "lucide-react";
 import { SiLeetcode } from "react-icons/si";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-
-import CursorEffects from "./components/CursorEffects";
-import SkillSection from "./components/Skills";
+import { motion, MotionConfig } from "motion/react";
+import Skills from "./components/Skills";
 import { contactAPI, type Project } from "./api";
 import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
-import "../index.css";
-import { signaturePath } from "./signature";
-import LoadingScreen from "./components/LoadingScreen";
 import Certifications from "./components/Certifications";
+import Navigation, { MagneticLink } from "./components/Navigation";
+import Sculpture from "./components/Sculpture";
 import {
-  NAV_LINKS,
   EXPERIENCE,
   EDUCATION,
   CONTACT_LINKS,
   SOCIAL_LINKS,
 } from "./data/portfolio";
-
-const ParticleCanvas = React.lazy(() => import("./components/ParticleCanvas"));
 
 const CONTACT_ICONS: Record<
   string,
@@ -42,385 +37,102 @@ const CONTACT_ICONS: Record<
   LeetCode: SiLeetcode,
 };
 
-function Signature() {
+function Hero() {
   return (
-    <svg className="brand-mark" viewBox="-60 -4 306 114" aria-label="Soham Lodh" role="img">
-      <path d={signaturePath} fill="currentColor" fillRule="evenodd"
-        stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
+    <section id="home" className="hero">
+      <div className="sky" aria-hidden="true" />
+      <div className="wrap">
+        <div className="intro">
+          <a className="availability" href="#contact">
+            <i />
+            Open to internships
+          </a>
+          <h1>
+            Soham <em>Lodh</em>
+          </h1>
+          <p className="role">
+            ML Engineer <span>&amp;</span> Full-Stack Developer
+          </p>
+          <p className="pitch">
+            I build web apps and machine learning systems, from healthcare
+            booking platforms to models that predict credit risk.
+          </p>
+          <div className="actions">
+            <MagneticLink className="primary" href="#projects">
+              View projects <ArrowDown size={18} />
+            </MagneticLink>
+            <MagneticLink href="/resume.pdf" download>
+              <Download size={17} />
+              Resume
+            </MagneticLink>
+          </div>
+          <div className="socials">
+            {SOCIAL_LINKS.map(({ label, href }) => {
+              const Icon = CONTACT_ICONS[label];
+              return (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                >
+                  <Icon size={20} />
+                </a>
+              );
+            })}
+            <span>
+              <MapPin size={15} />
+              Bhubaneswar, India
+            </span>
+          </div>
+        </div>
+        <Sculpture />
+      </div>
+    </section>
   );
 }
 
-// Navbar Component
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const sections = NAV_LINKS.map((link) => ({
-      id: link.href.replace("#", ""),
-      el: document.getElementById(link.href.replace("#", "")),
-    }));
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      setScrolled((was) => {
-        const now = window.scrollY > 50;
-        return now === was ? was : now;
-      });
-      for (const { id, el } of sections) {
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 100 && rect.bottom >= 100) {
-          setActiveSection((was) => (was === id ? was : id));
-          return;
-        }
-      }
-    };
-    // One measurement per animation frame, and state only changes on a real switch.
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-  const handleNavClick = () => {
-    setIsOpen(false);
-  };
+function About({ live }: { live: number | null }) {
   return (
-    <nav
-      aria-label="Primary"
-      className={`fixed inset-x-0 top-0 z-[4999] h-14 border-b backdrop-blur-xl transition-colors duration-300 md:h-16 ${scrolled || isOpen ? "border-charcoal/90 bg-graphite/95" : "border-silver/10 bg-graphite/70"}`}
-    >
-      {" "}
-      <div className="h-full max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
-        {" "}
-        {/* Logo */}{" "}
-        <a
-          href="#"
-          aria-label="Soham Lodh home"
-          onClick={(e) => {
-            e.preventDefault();
-            window.scrollTo({
-              top: 0,
-              behavior: "smooth",
-            });
-          }}
-          className="flex items-center gap-3 cursor-pointer"
-        >
-          <Signature />
-        </a>
-        {/* Desktop Nav */}{" "}
-        <div className="hidden lg:flex items-center gap-6 xl:gap-8">
-          {" "}
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={handleNavClick}
-              aria-current={
-                activeSection === link.href.replace("#", "")
-                  ? "location"
-                  : undefined
-              }
-              className={`text-lg transition-colors duration-200 relative ${activeSection === link.href.replace("#", "") ? "text-accent" : "text-silver hover:text-accent"}`}
-            >
-              {" "}
-              {link.label}{" "}
-              {activeSection === link.href.replace("#", "") && (
-                <motion.div
-                  className="absolute bottom-[-4px] left-0 h-0.5 bg-accent rounded-full"
-                  layoutId="activeLink"
-                  transition={{ duration: 0.3 }}
-                  style={{ width: "100%" }}
-                />
-              )}{" "}
-            </a>
-          ))}{" "}
-        </div>{" "}
-        {/* CTA */}{" "}
-        <div className="hidden lg:flex">
-          {" "}
-          <a
-            href="#contact"
-            className="px-5 py-2 rounded-full text-accent text-sm font-medium border border-accent/35 hover:bg-accent hover:text-obsidian transition-all duration-200"
-          >
-            Connect with Me
-          </a>{" "}
-        </div>{" "}
-        {/* Mobile Button */}{" "}
-        <button
-          className="relative z-50 grid h-11 w-11 place-items-center text-pearl lg:hidden"
-          aria-expanded={isOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "Close menu" : "Toggle menu"}
-        >
-          {" "}
-          <span key={isOpen ? "close" : "menu"} className="icon-swap">
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </span>
-        </button>{" "}
-      </div>{" "}
-      {/* Mobile Menu */}{" "}
-      <AnimatePresence>
-        {" "}
-        {isOpen && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ duration: 0.3 }}
-            className="fixed top-0 left-0 w-full h-dvh z-40 flex flex-col items-center justify-start overflow-y-auto gap-6 py-16 sm:gap-8 lg:hidden"
-            style={{ backgroundColor: "var(--background)" }}
-          >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={handleNavClick}
-                className="text-2xl text-silver hover:text-accent transition-colors"
-              >
-                {" "}
-                {link.label}{" "}
-              </a>
-            ))}{" "}
-            <a
-              href="#contact"
-              onClick={handleNavClick}
-              className="mt-3 bg-accent text-obsidian px-8 py-3 rounded-lg text-lg font-semibold"
-            >
-              Connect with Me
-            </a>{" "}
-          </motion.div>
-        )}{" "}
-      </AnimatePresence>{" "}
-    </nav>
-  );
-};
-
-// Hero Section
-const Hero = () => {
-  const step = (order: number) => ({ "--d": order }) as React.CSSProperties;
-
-  return (
-    <section className="hero relative flex min-h-dvh w-full items-center justify-center px-5 pb-12 pt-24">
-      <div className="relative z-10 w-full max-w-4xl text-center">
-        <div
-          style={step(0)}
-          className="hero-in inline-block rounded-full border border-lavender/20 bg-graphite/90 px-4 py-2 text-xs font-medium tracking-wide text-lavender sm:text-sm"
-        >
-          B.Tech CSE (AI &amp; ML) · KIIT · CGPA 9.31
-        </div>
-        <h1 style={step(1)} className="hero-name hero-in">
-          Soham <span>Lodh</span>
-        </h1>
-        <p style={step(2)} className="hero-role hero-in">
-          ML Engineer &amp; Full-Stack Developer
+    <section id="about" className="wrap about">
+      <div>
+        <p className="eyebrow">About me</p>
+        <h2>From model to interface</h2>
+        <p>
+          I'm studying Computer Science with a focus on AI and ML at KIIT
+          University. I like working on both sides of an API, from training a
+          model and serving its predictions to designing the screen where
+          someone uses them.
         </p>
-
-        <p
-          style={step(3)}
-          className="hero-in mx-auto mb-8 max-w-[58ch] text-balance text-lg leading-relaxed text-silver md:text-[17px]"
-        >
-          I build end-to-end systems — from optimized ML pipelines with
-          production-grade inference APIs to scalable full-stack web
-          applications.
+        <p>
+          I lead web development at Coding Ninjas KIIT and build recruitment and
+          event tools with the National Service Scheme. I'm looking for an
+          internship in ML engineering, backend or full-stack development.
         </p>
-
-        <div
-          style={step(4)}
-          className="hero-actions hero-in mx-auto mb-8 flex max-w-sm flex-col flex-wrap justify-center gap-3 sm:max-w-none sm:flex-row"
-        >
-          <a
-            href="#projects"
-            className="bg-accent text-obsidian hover:bg-lavender"
-          >
-            View Projects
-          </a>
-          <a
-            href="/resume.pdf"
-            download
-            className="border border-silver/15 bg-graphite text-pearl hover:bg-elevated"
-          >
-            <Download size={17} strokeWidth={2.35} /> Download Resume
-          </a>
-          <a
-            href="#contact"
-            className="border border-accent/30 text-accent hover:bg-accent/10"
-          >
-            Contact Me
-          </a>
-        </div>
-
-        <div style={step(5)} className="hero-in flex gap-4 justify-center">
-          {SOCIAL_LINKS.map((link) => {
-            const Icon = CONTACT_ICONS[link.label];
-            return (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={link.label}
-                className="social-link liquid-glass"
-              >
-                <Icon size={20} aria-hidden="true" />
-              </a>
-            );
-          })}
-        </div>
       </div>
+      <dl>
+        <div>
+          <dt>University</dt>
+          <dd>KIIT</dd>
+        </div>
+        <div>
+          <dt>Graduation</dt>
+          <dd>2028</dd>
+        </div>
+        <div>
+          <dt>CGPA</dt>
+          <dd>{EDUCATION[0].cgpa}</dd>
+        </div>
+        <div>
+          <dt>Live projects</dt>
+          <dd>{live ?? "—"}</dd>
+        </div>
+      </dl>
     </section>
   );
-};
-
-// About Section
-const About = ({ liveProjects }: { liveProjects: number | null }) => {
-
-  return (
-    <section
-      id="about"
-      className="py-20 md:py-32 px-4 md:px-8 max-w-7xl mx-auto bg-transparent"
-    >
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        className="text-xs text-accent uppercase tracking-widest font-semibold mb-4"
-      >
-        // ABOUT ME
-      </motion.div>
-
-      <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
-        {/* Left Column */}
-        <div className="lg:col-span-2">
-          <motion.h2
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            className="text-4xl md:text-5xl font-bold text-pearl mb-8"
-          >
-            Who I{" "}
-            <span className="text-lavender font-playfair italic">Am</span>
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            className="text-silver text-lg leading-relaxed mb-6"
-          >
-            I'm a passionate developer bridging the gap between machine learning
-            and full-stack development. With a strong foundation in AI/ML from
-            KIIT University, I've built production-grade systems that combine
-            intelligent algorithms with beautiful, scalable interfaces.
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ delay: 0.1 }}
-            className="text-silver text-lg leading-relaxed"
-          >
-            My expertise spans from training and deploying ML models to
-            architecting robust backend systems and crafting responsive
-            frontends. I'm driven by the challenge of solving complex problems
-            and delivering solutions that make an impact.
-          </motion.p>
-
-          <div className="grid grid-cols-2 gap-6 mt-10">
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              className="liquid-glass rounded-2xl p-5 sm:p-6"
-            >
-              <p className="text-[26px] font-bold tracking-tight text-accent">
-                9.31
-              </p>
-              <p className="text-silver text-xs mt-2">CGPA</p>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ delay: 0.1 }}
-              className="liquid-glass rounded-2xl p-5 sm:p-6"
-            >
-              <p className="text-[26px] font-bold tracking-tight text-accent">
-                {liveProjects !== null ? (
-                  `${liveProjects}`
-                ) : (
-                  <span
-                    className="skeleton-bar inline-block h-[0.78em] w-[1.5em] rounded align-middle"
-                    aria-hidden="true"
-                  />
-                )}
-              </p>
-              <p className="text-silver text-xs mt-2">Live Projects</p>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Right Column - Code Block */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          className="liquid-glass min-w-0 break-words rounded-2xl p-5 font-mono text-sm sm:p-6"
-        >
-          <div className="text-silver mb-4">
-            <span>&gt;</span> soham.getCurrentStatus()
-          </div>
-          <div className="space-y-2">
-            <div className="text-silver">{"{"}</div>
-            <div className="text-silver ml-4">
-              role:{" "}
-              <span className="text-accent">
-                "ML Engineer & Full-Stack Dev"
-              </span>
-              ,
-            </div>
-            <div className="text-silver ml-4">
-              university:{" "}
-              <span className="text-accent">"KIIT University"</span>,
-            </div>
-            <div className="text-silver ml-4">
-              cgpa: <span className="text-accent">9.31</span>,
-            </div>
-            <div className="text-silver ml-4">
-              seeking:{" "}
-              <span className="text-accent">
-                "Internship Opportunities"
-              </span>
-              ,
-            </div>
-            <div className="text-silver ml-4">
-              domains: [<span className="text-accent">"ML Systems"</span>,{" "}
-              <span className="text-accent">"Backend"</span>,{" "}
-              <span className="text-accent">"Full-Stack"</span>],
-            </div>
-            <div className="text-silver ml-4">
-              status: <span className="text-accent">"Open to works"</span>
-            </div>
-            <div className="text-silver">{"}"}</div>
-            <div className="text-silver mt-4 blink-cursor">_</div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
-
-// Skills Section
-const Skills = () => <SkillSection />;
+}
 
 // Contact Section
 const Contact = () => {
@@ -436,21 +148,30 @@ const Contact = () => {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
+    setStatus("idle");
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  useEffect(() => {
+    if (status !== "success") return;
+    const timer = setTimeout(() => setStatus("idle"), 3500);
+    return () => clearTimeout(timer);
+  }, [status]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setStatus("idle");
     setErrorMessage("");
 
     try {
-      await contactAPI.send(formData);
+      const { data } = await contactAPI.send(formData);
+      if (!data?.success)
+        throw new Error("Couldn’t confirm delivery. Please email me directly.");
       setStatus("success");
       setFormData({ name: "", email: "", message: "" });
-      setTimeout(() => setStatus("idle"), 3000);
     } catch (error) {
       setStatus("error");
       setErrorMessage(
@@ -468,24 +189,8 @@ const Contact = () => {
       id="contact"
       className="py-20 md:py-32 px-4 md:px-8 max-w-7xl mx-auto bg-transparent"
     >
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        className="text-xs text-accent uppercase tracking-widest font-semibold mb-4"
-      >
-        // LET'S BUILD SOMETHING
-      </motion.div>
-
-      <motion.h2
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
-        className="text-4xl md:text-5xl font-bold text-pearl mb-12"
-      >
-        Let's Build Something
-      </motion.h2>
-
+      <p className="eyebrow">Contact</p>
+      <h2 className="mb-10">Let's talk</h2>
       <div className="grid md:grid-cols-2 gap-12">
         {/* Left Column */}
         <div>
@@ -537,63 +242,70 @@ const Contact = () => {
           className="contact-panel liquid-glass"
         >
           <form onSubmit={handleSubmit} className="space-y-4">
-            <input
-              type="text"
-              name="name"
-              placeholder="Your Name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              aria-label="Your name"
-              className="contact-field"
-            />
-            <input
-              type="email"
-              name="email"
-              placeholder="Your Email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              aria-label="Your email"
-              className="contact-field"
-            />
-            <textarea
-              name="message"
-              placeholder="Your Message"
-              value={formData.message}
-              onChange={handleChange}
-              required
-              aria-label="Your message"
-              className="contact-field min-h-32 resize-y"
-            />
+            <fieldset className="space-y-4" disabled={loading}>
+              <input
+                type="text"
+                name="name"
+                placeholder="Your Name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                aria-label="Your name"
+                className="contact-field"
+              />
+              <input
+                type="email"
+                name="email"
+                placeholder="Your Email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+                aria-label="Your email"
+                className="contact-field"
+              />
+              <textarea
+                name="message"
+                placeholder="Your Message"
+                value={formData.message}
+                onChange={handleChange}
+                required
+                aria-label="Your message"
+                className="contact-field min-h-32 resize-y"
+              />
+            </fieldset>
             {errorMessage && status === "error" && (
-              <p className="text-accent text-sm">{errorMessage}</p>
+              <p role="alert" className="text-accent text-sm">
+                {errorMessage}
+              </p>
             )}
-            <motion.button
+            <button
               type="submit"
               disabled={loading}
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
-              className={`w-full py-3 font-semibold text-lg transition-colors flex items-center justify-center gap-2 ${
-                status === "success"
-                  ? "bg-lavender text-obsidian"
-                  : "bg-accent text-obsidian hover:bg-lavender"
-              }`}
+              className="send"
+              aria-busy={loading}
             >
-              {loading ? (
-                <>
-                  <span className="icon-swap"><Loader2 size={20} strokeWidth={2.4} className="motion-safe:animate-spin" /></span>
-                  Sending...
-                </>
-              ) : status === "success" ? (
-                <>
-                  <span key="sent" className="icon-swap"><Check size={20} strokeWidth={2.5} /></span>
-                  Message Sent!
-                </>
-              ) : (
-                "Send Message"
-              )}
-            </motion.button>
+              <span>
+                {loading ? (
+                  "Sending…"
+                ) : status === "success" ? (
+                  <>
+                    <Check size={18} />
+                    Message sent
+                  </>
+                ) : (
+                  <>
+                    Send message <ArrowUpRight size={18} />
+                  </>
+                )}
+              </span>
+            </button>
+            <span role="status" className="sr-only">
+              {loading
+                ? "Sending…"
+                : status === "success"
+                  ? "Message sent."
+                  : ""}
+            </span>
           </form>
         </motion.div>
       </div>
@@ -601,133 +313,59 @@ const Contact = () => {
   );
 };
 
-// Footer Component
-const Footer = () => {
-  return (
-    <footer
-      className="relative w-full border-t border-silver/15 bg-graphite/50 px-4 py-12 md:px-8 md:py-16"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        className="max-w-7xl mx-auto"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          {/* Left */}
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <Signature />
-            </div>
-            <p className="text-silver text-lg">
-              ML Engineer & Full-Stack Developer
-            </p>
-            <p className="text-silver text-sm">
-              Building production-grade systems, one commit at a time.
-            </p>
-          </div>
+function countLive(projects: Project[]) {
+  return projects.filter((project) => project.liveLink).length;
+}
 
-          {/* Center */}
-          <div className="flex flex-col gap-2">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-silver text-lg hover:text-accent transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-
-          {/* Right */}
-          <div className="flex gap-4 justify-end">
-            {CONTACT_LINKS.map(({ label, href, external }) => {
-              const Icon = CONTACT_ICONS[label];
-              return (
-                <a
-                  key={label}
-                  href={href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener noreferrer" : undefined}
-                  aria-label={label}
-                  className="social-link liquid-glass"
-                >
-                  <Icon size={18} aria-hidden="true" />
-                </a>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Bottom Bar */}
-        <div
-          className="border-t border-silver/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
-        >
-          <p className="text-silver text-sm">
-            © 2025 Soham Lodh. Built with React & TypeScript.
-          </p>
-          <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-accent pulse-dot" />
-            <p className="text-accent text-sm font-semibold">
-              Open to Internships
-            </p>
-          </div>
-        </div>
-      </motion.div>
-    </footer>
+export default function App({
+  initialProjects,
+}: {
+  initialProjects?: Project[];
+}) {
+  const [light, setLight] = useState(false);
+  useEffect(
+    () => setLight(document.documentElement.dataset.theme === "light"),
+    [],
   );
-};
-
-// ============= MAIN APP COMPONENT =============
-export default function App({ initialProjects }: { initialProjects?: Project[] }) {
-  const [showLoading, setShowLoading] = useState(true);
-  const finishIntro = React.useCallback(() => setShowLoading(false), []);
-  const reduced = useReducedMotion() ?? false;
-  const [liveProjects, setLiveProjects] = useState<number | null>(
-    initialProjects
-      ? initialProjects.filter((project) => Boolean(project.liveLink)).length
-      : null,
+  const toggle = () => {
+    const theme = light ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    setLight(!light);
+    try {
+      localStorage.setItem("portfolio-theme", theme);
+    } catch {
+      /* Use the in-memory preference. */
+    }
+  };
+  const [live, setLive] = useState(
+    initialProjects ? countLive(initialProjects) : null,
   );
-  const handleProjects = React.useCallback((list: Project[]) => {
-    setLiveProjects(list.filter((project) => Boolean(project.liveLink)).length);
-  }, []);
-  const [finePointer, setFinePointer] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const update = () => setFinePointer(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
+  const update = React.useCallback(
+    (list: Project[]) => setLive(countLive(list)),
+    [],
+  );
   return (
-    <div className="relative isolate w-full bg-transparent">
-      {!showLoading && !reduced && (
-        <React.Suspense fallback={null}>
-          <ParticleCanvas />
-        </React.Suspense>
-      )}
-      {finePointer && !reduced && <CursorEffects active={!showLoading} />}
-      {showLoading && <LoadingScreen onLoadingComplete={finishIntro} />}
-      <div id="portfolio" className="relative">
-        <Navbar />
-        <main>
-          <Hero />
-          <About liveProjects={liveProjects} />
-          <Skills />
-          <Projects
-            initialProjects={initialProjects}
-            onProjectsChange={handleProjects}
-          />
-          <Experience items={EXPERIENCE} />
-          <Education items={EDUCATION} />
-          <Certifications />
-          <Contact />
-        </main>
-        <Footer />
-      </div>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <a className="skip" href="#projects">
+        Skip to projects
+      </a>
+      <Navigation light={light} toggle={toggle} />
+      <main>
+        <Hero />
+        <Projects initialProjects={initialProjects} onProjectsChange={update} />
+        <About live={live} />
+        <Experience items={EXPERIENCE} />
+        <Skills />
+        <Education items={EDUCATION} />
+        <Certifications light={light} />
+        <Contact />
+      </main>
+      <footer className="wrap">
+        <span>© {new Date().getFullYear()} Soham Lodh</span>
+        <a href="#home">
+          Back to top <ArrowUp size={16} />
+        </a>
+      </footer>
+    </MotionConfig>
   );
 }

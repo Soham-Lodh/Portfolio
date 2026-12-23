@@ -21,6 +21,8 @@
   text-transform: uppercase;
 }
 .shelf-tools button {
+  display:grid;
+  place-items:center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -34,18 +36,13 @@
   background: var(--raised);
   color: var(--accent);
 }
-@media (min-width: 768px) {
-  .shelf-tools {
-    position: absolute;
-    right: 0;
-    top: -56px;
-  }
+.shelf-tools {
+  padding-top: 16px;
+  margin-bottom: -20px;
+  position:relative;
+  z-index:1;
 }
-@media (max-width: 767px) {
-  .shelf-tools [role="status"] {
-    margin-right: auto;
-  }
-}
+.shelf-tools [role="status"] {margin-right:auto;}
 .shelf-frame {
   overflow: clip;
   clip-path: inset(0);
@@ -297,22 +294,6 @@
 .book-actions :focus-visible {
   outline-color: currentColor;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .project-library {
-    animation: shelf-arrive 0.42s ease-out both;
-  }
-  @keyframes shelf-arrive {
-    from {
-      opacity: 0;
-      translate: 0 10px;
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
-  }
-}
-
 /* Project reader: the book that lifts off the shelf, opens to a page spread and retracts on close. */
 .reader-overlay {
   position: fixed;
@@ -902,5 +883,242 @@
   }
   .reader-nav {
     bottom: 12px;
+  }
+}
+
+.project-row,
+.project-tools,
+.project-filters,
+.project-search,
+.project-search button,
+.project-filters button {
+  display: flex;
+  align-items: center;
+}
+.project-row {
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+}
+.project-row sup {
+  font: 500 14px monospace;
+  top: -1.5em;
+  color: var(--accent);
+  letter-spacing: 0;
+}
+.project-tools {
+  gap: 12px;
+}
+.project-filters,
+.project-search {
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--surface);
+}
+.project-filters {
+  padding: 4px;
+}
+.project-filters button {
+  gap: 6px;
+  padding: 0 18px;
+  min-height: 38px;
+  font-size: 14px;
+  font-weight: 500;
+  justify-content: center;
+  white-space: nowrap;
+  border-radius: 30px;
+}
+.glide.project-filters:before {
+  top: 4px;
+  bottom: 4px;
+  background: var(--accent);
+}
+.project-filters button[aria-pressed="true"] {
+  color: var(--background);
+}
+.project-filters button:not([aria-pressed="true"]):hover {
+  color: var(--heading);
+}
+.project-search {
+  width: 48px;
+  overflow: hidden;
+  transition: width 0.4s cubic-bezier(0.2, 0.9, 0.22, 1);
+}
+.project-search:focus-within {
+  border-color: var(--accent);
+}
+.project-search[data-open="true"] {
+  width: 240px;
+}
+.project-search button {
+  flex: none;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.project-search button:focus-visible {
+  outline-offset: -3px;
+}
+.project-search input {
+  background: transparent;
+  color: var(--heading);
+  font-size: 15px;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+}
+.project-hint {
+  margin: 18px 0 4px;
+  font-size: 15px;
+}
+.empty {
+  min-height: 330px;
+  text-align: center;
+  padding: 86px 0;
+}
+.empty button {
+  margin-top: 14px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.revealing {
+  position: relative;
+}
+.handoff {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--background);
+  overflow: hidden;
+  animation: reveal-shelf 0.78s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.handoff:after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 18%;
+  background: linear-gradient(
+    90deg,
+    oklch(var(--periwinkle) / 0.32),
+    transparent
+  );
+  animation: sweep 0.78s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes reveal-shelf {
+  from {
+    clip-path: inset(0 0 0 -18%);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes sweep {
+  from {
+    left: -18%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.book-actions .liquid-heart {
+  position: absolute;
+  right: 9px;
+  top: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: inherit;
+  border-radius: 50%;
+}
+.book-actions .liquid-heart:hover {
+  background: #ffffff20;
+}
+.liquid-heart .level {
+  transform: translateY(24px);
+  transition: transform 0.45s;
+}
+.liquid-heart[aria-pressed="true"] .level {
+  transform: translateY(-2px);
+}
+.liquid-heart[aria-pressed="true"] .wave {
+  animation: slosh 0.95s ease-out;
+}
+.liquid-heart[aria-pressed="true"] svg {
+  animation: bounce-heart 0.5s ease-out;
+}
+@keyframes slosh {
+  0% {
+    transform: translate(-22px, 0);
+  }
+  30% {
+    transform: translate(8px, 5px) rotate(18deg);
+  }
+  54% {
+    transform: translate(-12px, 2px) rotate(-12deg);
+  }
+  78% {
+    transform: translate(4px, 2px) rotate(6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes bounce-heart {
+  45% {
+    transform: scale(1.24);
+  }
+  75% {
+    transform: scale(0.94);
+  }
+}
+@media (max-width: 1060px) {
+  .project-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .project-tools {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 740px) {
+  .project-tools {
+    position: relative;
+    gap: 8px;
+  }
+  .project-filters {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .project-filters button {
+    flex: 1;
+    font-size: 13px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .project-search[data-open="true"] {
+    width: 100%;
+    position: absolute;
+    right: 0;
+  }
+  .project-tools:has([data-open="true"]) .project-filters {
+    visibility: hidden;
+  }
+  .project-search input {
+    font-size: 16px;
+  }
+  .project-hint {
+    font-size: 14px;
+  }
+}
+@media (max-width: 390px) {
+  .project-filters button svg {
+    display: none;
+  }
+  .project-filters button {
+    font-size: 12px;
+    padding-inline: 3px;
   }
 }

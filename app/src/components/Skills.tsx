@@ -326,7 +326,7 @@ const Skills = () => {
         viewport={{ once: true, amount: 0.2 }}
         className="mb-4 text-xs font-semibold uppercase tracking-widest text-accent"
       >
-        // TECHNICAL ARSENAL
+        Skills
       </motion.div>
 
       <motion.h2
@@ -336,7 +336,7 @@ const Skills = () => {
         viewport={{ once: true, amount: 0.2 }}
         className="text-4xl font-bold text-pearl md:text-5xl"
       >
-        Technical Arsenal
+        Tools I use
       </motion.h2>
 
       <motion.p

@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import LiquidHeart from "./LiquidHeart";
 import {
   AnimatePresence,
   animate,
@@ -124,10 +126,15 @@ function clamp(value: number, min: number, max: number) {
 
 type Props = {
   projects: Project[];
+  saved: string[];
+  toggle: (id: string) => void;
 };
 
-export default function Bookshelf({ projects }: Props) {
-  const reduce = useReducedMotion() ?? false;
+export default function Bookshelf({ projects, saved, toggle }: Props) {
+  // Match the prerendered 3D faces until hydration, then switch to flat covers.
+  const [mounted, setMounted] = useState(false);
+  const prefersReduced = useReducedMotion();
+  const reduce = mounted && Boolean(prefersReduced);
   const canHover = useHoverCapable();
   const [active, setActive] = useState<string | null>(projects[0]._id);
   const [closingId, setClosingId] = useState<string | null>(null);
@@ -198,13 +205,6 @@ export default function Bookshelf({ projects }: Props) {
     vx: number;
   } | null>(null);
   const swallowClick = useRef(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
-  const [interact, setInteract] = useState(0);
-  const resetAuto = () => setInteract((n) => n + 1);
-  // Keep the latest books and open book for the timer, so a plain re-render (like a hover) never restarts the wait.
-  const latest = useRef({ books, openIndex, openId });
-  latest.current = { books, openIndex, openId };
   // The project reader: the book that lifts off the shelf and opens to its pages.
   const [reader, setReader] = useState<{
     book: BookshelfBook;
@@ -212,37 +212,10 @@ export default function Bookshelf({ projects }: Props) {
   } | null>(null);
   const closeReader = useCallback(() => setReader(null), []);
   // Portals open after hydration, so the server markup and the first client render agree.
-  const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "80px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // Turn to the next book after ten seconds in view. Only a real user action or an open-book change restarts
-  // the wait, and the timer only runs while the shelf is on screen.
-  useEffect(() => {
-    if (!inView || reduce || projects.length < 2 || reader) return;
-    const timer = window.setTimeout(() => {
-      if (drag.current?.dragging) return;
-      const { books: list, openIndex: idx, openId: cur } = latest.current;
-      const next = idx < 0 ? 0 : (idx + 1) % list.length;
-      setClosingId(cur);
-      setActive(list[next].id);
-    }, 10000);
-    return () => window.clearTimeout(timer);
-  }, [inView, reduce, projects.length, interact, openId, reader]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     swallowClick.current = false;
-    resetAuto();
 
     if (!overflowing || e.button !== 0) return;
     pan.stop();
@@ -298,7 +271,6 @@ export default function Bookshelf({ projects }: Props) {
 
   const onWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
     if (!overflowing || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-    resetAuto();
     pan.stop();
     const { min, max } = panRange.current;
     pan.set(clamp(pan.get() - e.deltaX, min, max));
@@ -308,7 +280,6 @@ export default function Bookshelf({ projects }: Props) {
   const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
     const index = buttonsRef.current.indexOf(e.target as HTMLButtonElement);
     if (index < 0) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowUp") resetAuto();
     let next = index;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") next = index + 1;
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = index - 1;
@@ -331,12 +302,26 @@ export default function Bookshelf({ projects }: Props) {
   const slide = reduce ? INSTANT : { ...TURN, delay: openIndex >= 0 ? LAG : 0 };
 
   return (
-    <div ref={rootRef} className="project-library">
-      <span role="status" className="sr-only">
-        {openIndex >= 0
-          ? `Volume ${books[openIndex].volume} / ${String(books.length).padStart(2, "0")}`
-          : `${books.length} projects`}
-      </span>
+    <div className="project-library">
+      <div className={overflowing && books.length > 1 ? "shelf-tools" : "sr-only"}>
+        <span role="status">
+          {openIndex >= 0
+            ? `Volume ${books[openIndex].volume} / ${String(books.length).padStart(2, "0")}`
+            : `${books.length} projects`}
+        </span>
+        {overflowing && books.length > 1 && (
+          <>
+            <button type="button" aria-label="Previous project"
+              onClick={() => setOpen(books[openIndex <= 0 ? books.length - 1 : openIndex - 1].id)}>
+              <ChevronLeft size={18} />
+            </button>
+            <button type="button" aria-label="Next project"
+              onClick={() => setOpen(books[(openIndex + 1) % books.length].id)}>
+              <ChevronRight size={18} />
+            </button>
+          </>
+        )}
+      </div>
       <div
         ref={frameRef}
         onPointerDown={onPointerDown}
@@ -380,6 +365,8 @@ export default function Bookshelf({ projects }: Props) {
                 key={book.id}
                 book={book}
                 name={book.title}
+                saved={saved.includes(book.id)}
+                onSave={()=>toggle(book.id)}
                 onFocus={() => {
                   if (overflowing) {
                     const x =
@@ -444,6 +431,8 @@ export default function Bookshelf({ projects }: Props) {
 function Book({
   book,
   name,
+  saved,
+  onSave,
   x,
   slide,
   pan,
@@ -463,6 +452,8 @@ function Book({
 }: {
   book: BookshelfBook;
   name: string;
+  saved: boolean;
+  onSave: () => void;
   x: number;
   slide: Transition;
   pan: MotionValue<number>;
@@ -678,6 +669,7 @@ function Book({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2, delay: 0.29 }}
           >
+            <LiquidHeart saved={saved} title={name} onToggle={onSave} />
             <span className="book-links">
               {book.githubLink && (
                 <a
@@ -876,7 +868,7 @@ function Cover({
     >
       <span className="book-imprint">
         {book.domain}
-        <span>{book.volume}</span>
+
       </span>
       <Engraving volume={book.volume} />
       <span className="book-title" style={{ fontSize: titleSize }}>

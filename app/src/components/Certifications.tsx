@@ -8,7 +8,7 @@ const ITEMS: ArcItem[] = CERTIFICATIONS.map((cert) => ({
   href: cert.url,
 }));
 
-const Certifications = () => (
+const Certifications = ({ light }: { light: boolean }) => (
   <ArcGallery
     id="certifications"
     className="bg-transparent"
@@ -20,12 +20,12 @@ const Certifications = () => (
     contain
     autoAdvance={5000}
     topInset={208}
-    accent="#a5a6ff"
-    ink="rgba(244, 244, 248, 0.78)"
+    accent={light ? "#52459d" : "#a5a6ff"}
+    ink={light ? "#444059" : "rgba(244, 244, 248, 0.78)"}
   >
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] mx-auto max-w-7xl px-4 pt-20 md:px-8 md:pt-24">
       <div className="mb-4 text-xs font-semibold uppercase tracking-widest text-accent">
-        // CREDENTIALS
+        Credentials
       </div>
       <h2 className="text-4xl font-bold text-pearl pb-5 md:text-5xl">
         Certifications

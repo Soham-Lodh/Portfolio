@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Header } from '../components/Header.js';
 import { Sidebar } from '../components/Sidebar.js';
 import { LoadingSpinner, Alert } from '../components/UI.js';
-import { messagesAPI, projectAPI } from '../services/adminAPI.js';
+import { messagesAPI, userProjectAPI } from '../services/adminAPI.js';
 import { Project, Message } from '../types/index.js';
 import { useAdmin } from '../hooks/useAdmin.js';
 import { MessageSquare, Folder, TrendingUp } from 'lucide-react';
@@ -25,13 +25,12 @@ export const DashboardPage: React.FC = () => {
 
       // Fetch projects and messages in parallel
       const [projectsRes, messagesRes] = await Promise.all([
-        fetch(`${import.meta.env.VITE_API_BASE_URL}/user/projects`),
+        userProjectAPI.getAll(),
         messagesAPI.getAll(),
       ]);
 
-      if (projectsRes.ok) {
-        const projectsData = await projectsRes.json();
-        setProjects(projectsData.projects || []);
+      if (projectsRes.success) {
+        setProjects(projectsRes.projects || []);
       }
 
       if (messagesRes.success) {
@@ -49,7 +48,7 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-bg-deep">
       <Sidebar />
-      <div className="flex-1 ml-64">
+      <div className="flex-1 min-w-0 lg:ml-64 pb-24 lg:pb-0">
         <Header title="Dashboard" onLogout={logout} />
         <main className="max-w-7xl mx-auto px-6 py-8">
           {error && <Alert type="error" message={error} />}

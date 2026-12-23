@@ -611,6 +611,9 @@ export default function ProjectBookReader({
 
   useEffect(() => {
     const previous = document.activeElement;
+    // The reader is portalled outside the app. Keep keyboard focus inside it.
+    const root = document.getElementById("root")!;
+    root.inert = true;
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -626,6 +629,7 @@ export default function ProjectBookReader({
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
+      root.inert = false;
       if (previous instanceof HTMLElement)
         previous.focus({ preventScroll: true });
     };

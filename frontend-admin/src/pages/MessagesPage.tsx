@@ -1,11 +1,12 @@
+import { HoldDelete } from '../components/HoldDelete.js';
 import React, { useEffect, useState } from 'react';
 import { Header } from '../components/Header.js';
 import { Sidebar } from '../components/Sidebar.js';
-import { LoadingSpinner, Alert, Modal } from '../components/UI.js';
+import { LoadingSpinner, Alert } from '../components/UI.js';
 import { messagesAPI } from '../services/adminAPI.js';
 import { Message } from '../types/index.js';
 import { useAdmin } from '../hooks/useAdmin.js';
-import { Trash2, Eye, Mail } from 'lucide-react';
+import { Eye, Mail } from 'lucide-react';
 import { formatDate } from '../utils/helpers.js';
 
 export const MessagesPage: React.FC = () => {
@@ -54,7 +55,7 @@ export const MessagesPage: React.FC = () => {
   const handleDelete = async (id: string) => {
     try {
       await messagesAPI.delete(id);
-      setMessages(messages.filter((m) => m._id !== id));
+      setMessages(current => current.filter((m) => m._id !== id));
       setSuccess('Message deleted successfully');
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
@@ -67,7 +68,7 @@ export const MessagesPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-bg-deep">
       <Sidebar />
-      <div className="flex-1 ml-64">
+      <div className="flex-1 min-w-0 lg:ml-64 pb-24 lg:pb-0">
         <Header title="Messages" onLogout={logout} />
         <main className="max-w-7xl mx-auto px-6 py-8">
           {/* Alerts */}
@@ -106,8 +107,8 @@ export const MessagesPage: React.FC = () => {
                       : 'border-accent-red/40 bg-accent-red/5'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0 w-full">
                       <div className="flex items-center gap-3 mb-2">
                         <div className="flex items-center gap-2 flex-1">
                           <Mail size={16} className="text-accent-red flex-shrink-0" />
@@ -139,13 +140,7 @@ export const MessagesPage: React.FC = () => {
                       >
                         <Eye size={16} />
                       </button>
-                      <button
-                        onClick={() => handleDelete(message._id)}
-                        className="p-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors"
-                        title="Delete message"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                      <HoldDelete label={'message from ' + message.name} onConfirm={() => handleDelete(message._id)} />
                     </div>
                   </div>
                 </div>

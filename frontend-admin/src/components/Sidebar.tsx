@@ -22,14 +22,14 @@ export const Sidebar: React.FC = () => {
   ];
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-bg-deep border-r border-accent-red/20 pt-20">
-      <nav className="flex flex-col gap-2 p-4">
+    <aside className="fixed left-0 bottom-0 z-40 w-full lg:top-0 lg:h-screen lg:w-64 bg-bg-deep border-t lg:border-r lg:border-t-0 border-accent-red/20 lg:pt-20">
+      <nav className="flex justify-around lg:flex-col gap-1 p-2 lg:p-4">
         {menuItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+              `flex flex-col lg:flex-row items-center gap-1 lg:gap-3 px-2 lg:px-4 py-2 lg:py-3 text-xs lg:text-base rounded-lg transition-all ${
                 isActive
                   ? 'bg-accent-red/20 text-accent-red'
                   : 'text-text-light hover:bg-bg-mid'

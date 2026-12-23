@@ -1,11 +1,12 @@
+import { HoldDelete } from '../components/HoldDelete.js';
 import React, { useEffect, useState } from 'react';
 import { Header } from '../components/Header.js';
 import { Sidebar } from '../components/Sidebar.js';
 import { LoadingSpinner, Alert, Modal } from '../components/UI.js';
-import { projectAPI } from '../services/adminAPI.js';
+import { projectAPI, userProjectAPI } from '../services/adminAPI.js';
 import { Project } from '../types/index.js';
 import { useAdmin } from '../hooks/useAdmin.js';
-import { Edit2, Trash2, Plus } from 'lucide-react';
+import { Edit2, Plus } from 'lucide-react';
 
 export const ProjectsPage: React.FC = () => {
   const { logout } = useAdmin();
@@ -24,8 +25,7 @@ export const ProjectsPage: React.FC = () => {
   const loadProjects = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/user/projects`);
-      const data = await response.json();
+      const data = await userProjectAPI.getAll();
       setProjects(data.projects || []);
     } catch (err: any) {
       setError('Failed to load projects');
@@ -37,7 +37,7 @@ export const ProjectsPage: React.FC = () => {
   const handleDelete = async (id: string) => {
     try {
       await projectAPI.delete(id);
-      setProjects(projects.filter((p) => p._id !== id));
+      setProjects(current => current.filter((p) => p._id !== id));
       setSuccess('Project deleted successfully');
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
@@ -60,7 +60,7 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div className="flex min-h-screen bg-bg-deep">
       <Sidebar />
-      <div className="flex-1 ml-64">
+      <div className="flex-1 min-w-0 lg:ml-64 pb-24 lg:pb-0">
         <Header title="Projects" onLogout={logout} />
         <main className="max-w-7xl mx-auto px-6 py-8">
           {/* Alerts */}
@@ -72,7 +72,7 @@ export const ProjectsPage: React.FC = () => {
           </div>
 
           {/* Header with Add Button */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-wrap gap-3 items-center justify-between mb-8">
             <h2 className="text-2xl font-bold text-text-lightest">All Projects</h2>
             <button
               onClick={handleAddNew}
@@ -89,7 +89,7 @@ export const ProjectsPage: React.FC = () => {
               <LoadingSpinner />
             </div>
           ) : projects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {projects.map((project) => (
                 <div
                   key={project._id}
@@ -142,7 +142,7 @@ export const ProjectsPage: React.FC = () => {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => handleEdit(project)}
                       className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 rounded-lg transition-colors"
@@ -150,13 +150,7 @@ export const ProjectsPage: React.FC = () => {
                       <Edit2 size={16} />
                       <span>Edit</span>
                     </button>
-                    <button
-                      onClick={() => handleDelete(project._id)}
-                      className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors"
-                    >
-                      <Trash2 size={16} />
-                      <span>Delete</span>
-                    </button>
+                    <HoldDelete label={project.title} onConfirm={() => handleDelete(project._id)} />
                   </div>
                 </div>
               ))}
@@ -213,7 +207,7 @@ const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
   onSuccess,
   onError,
 }) => {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Omit<Project, '_id' | 'technologies'> & { technologies: string }>({
     title: '',
     description: '',
     domain: 'Web Development',
@@ -258,7 +252,7 @@ const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
       if (isEditing && project) {
         await projectAPI.edit(project._id, data);
       } else {
-        await projectAPI.add(data as any);
+        await projectAPI.add(data);
       }
 
       onSuccess();
@@ -304,7 +298,7 @@ const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
           <label className="block text-text-light mb-2 text-sm">Domain</label>
           <select
             value={formData.domain}
-            onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
+            onChange={(e) => setFormData({ ...formData, domain: e.target.value === 'AI/ML' ? 'AI/ML' : 'Web Development' })}
             className="w-full bg-bg-deep border border-accent-red/20 rounded-lg px-3 py-2 text-text-lightest text-sm"
           >
             <option>Web Development</option>

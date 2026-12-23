@@ -113,7 +113,7 @@ if (!dev) {
   console.log("Prerendered portfolio with", projects?.length ?? 0, "projects");
 }
 
-// Generate every brand surface from the exact loader outline.
+// Generate every brand surface from the signature outline.
 const mark = `<path fill="#a5a6ff" stroke="#a5a6ff" stroke-linejoin="round" stroke-width="2" fill-rule="evenodd" d="${signaturePath}"/>`;
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-72 -112 330 330">
 <rect x="-72" y="-112" width="330" height="330" fill="#09090f" rx="64"/>

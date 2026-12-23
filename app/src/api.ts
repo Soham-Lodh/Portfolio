@@ -34,10 +34,10 @@ async function request<T>(path: string, init: RequestInit = {}) {
 }
 
 export const projectAPI = {
-  getAll: (domain?: string) => {
+  getAll: (domain?: string, signal?: AbortSignal) => {
     const query = domain ? `?domain=${encodeURIComponent(domain)}` : '';
     return request<{ success: boolean; projects: Project[] }>(
-      `/user/projects${query}`,
+      `/user/projects${query}`, {signal},
     );
   },
   getById: (id: string) =>
@@ -46,7 +46,7 @@ export const projectAPI = {
 
 export const contactAPI = {
   send: (data: ContactFormData) =>
-    request('/user/contact', { method: 'POST', body: JSON.stringify(data) }),
+    request<{ success: boolean }>('/user/contact', { method: 'POST', body: JSON.stringify(data), signal: AbortSignal.timeout(20000) }),
 };
 
 export default request;

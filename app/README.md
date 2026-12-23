@@ -1,83 +1,26 @@
-# Portfolio Frontend
+# Soham Lodh's portfolio
 
-A professional portfolio website built with React, TypeScript, Vite, Tailwind CSS, and Framer Motion.
+The public site uses Vite, React, TypeScript, Tailwind and Motion. Run `npm ci` and `npm run dev` in this directory. For a local backend set `VITE_API_BASE_URL=http://localhost:4000/api` in `.env.local`. Without an override, the site uses the public API, including for form submissions.
 
-## Tech Stack
+## How it works
 
-- **React 18** - UI library
-- **TypeScript** - Type safety
-- **Vite** - Build tool
-- **Tailwind CSS v3** - Styling
-- **Framer Motion** - Animations
-- **Three.js** - 3D particle effects
-- **Lucide React** - Icons
-- **Axios** - HTTP client
+- The hero renders immediately. Drag the trefoil or focus it and use arrow keys. The WebGL renderer draws on demand. A static rendering covers first paint and browsers without WebGL 2.
+- `npm run build` type-checks the site, bundles it, generates signature assets and prerenders the public project snapshot. The client revalidates the snapshot, keeping it visible on request failure. Without a snapshot the loading shelf reveals the fetched books.
+- The bookshelf supports swiping, arrow keys, Home, End and Escape. Filter by domain and search titles, descriptions and technologies. Saved project IDs and the color theme stay in this browser. They never go to the API.
+- The contact button follows the actual POST request. A failed delivery leaves the draft intact.
+- The separate admin site requires a continuous 1.2-second press to delete a project or message. Hold a pointer, Space or Enter. Release early, move outside, blur the window or press Escape to cancel.
 
-## Features
+## Browser checks
 
-- Responsive design (mobile-first, 375px to 1920px)
-- Dark theme with custom color system
-- Liquid glass effect components
-- 3D particle background animation
-- Project filtering by domain (Web Development, AI/ML)
-- Contact form with validation
-- Smooth scroll animations
-- Timeline visualizations
-- SEO optimized
+Build both frontends and run their Vite previews in separate terminals. The test intercepts API requests with fixtures, including contact submissions and admin deletes. It uses Chromium through the existing playwright-core dependency.
 
-## Setup
+```sh
+# In app
+npm ci && npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 
-1. Install dependencies:
-```bash
-npm install
+# In frontend-admin
+npm ci && npm run build && npm run preview -- --host 127.0.0.1 --port 4174 --strictPort
+
+# In app, with a local Chromium executable
+CHROMIUM_PATH=/path/to/chromium node tests/interactions.mjs
 ```
-
-2. Create `.env` file (copy from `.env.example`):
-```bash
-VITE_API_BASE_URL=http://localhost:4000/api
-```
-
-3. Start development server:
-```bash
-npm run dev
-```
-
-4. Build for production:
-```bash
-npm run build
-```
-
-## API Integration
-
-The frontend connects to the backend API for:
-- **GET /api/user/projects** - Fetch all projects
-- **GET /api/user/projects?domain=Web%20Development** - Filter by domain
-- **POST /api/user/contact** - Send contact messages
-
-## Sections
-
-- **Navbar** - Fixed navigation with smooth scroll
-- **Hero** - Full viewport with 3D particle animation
-- **About** - Biography and stats
-- **Skills** - Categorized technical skills
-- **Projects** - Portfolio grid with domain filtering
-- **Experience** - Timeline of work experience
-- **Education** - Academic journey with light effect
-- **Certifications** - Credentials grid
-- **Contact** - Contact form and details
-- **Footer** - Site information and links
-
-## Color Palette
-
-- `--bg-deep`: #361d32 (Primary background)
-- `--bg-mid`: #543c52 (Cards, surfaces)
-- `--accent-red`: #f55951 (CTAs, highlights)
-- `--text-light`: #edd2cb (Body text)
-- `--text-lightest`: #f1e8e6 (Headings)
-
-## Browser Support
-
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)

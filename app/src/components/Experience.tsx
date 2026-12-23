@@ -157,7 +157,7 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
         viewport={{ once: true, amount: 0.3 }}
         className="mb-4 text-xs font-semibold uppercase tracking-widest text-accent"
       >
-        // WHERE I'VE WORKED
+        Teams & contributions
       </motion.div>
 
       <motion.h2
@@ -170,8 +170,8 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
       </motion.h2>
 
       <p className="mb-14 max-w-2xl text-sm leading-relaxed text-silver md:text-base">
-        Building products with teams that ship — from open-source programs to
-        full-stack platforms.
+        Chapter leadership, community service and
+        open-source work.
       </p>
 
       <div ref={trackRef} className="relative mt-4">

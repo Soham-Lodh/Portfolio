@@ -63,7 +63,7 @@ const ScoreRing = ({
           strokeWidth="2"
           strokeLinecap="round"
           strokeDasharray={RING_CIRCUMFERENCE}
-          initial={reduced ? false : { strokeDashoffset: RING_CIRCUMFERENCE }}
+          initial={{ strokeDashoffset: RING_CIRCUMFERENCE }}
           strokeDashoffset={RING_CIRCUMFERENCE * (1 - clamped)}
           whileInView={{
             strokeDashoffset: RING_CIRCUMFERENCE * (1 - clamped),
@@ -118,7 +118,7 @@ const Education = ({ items }: { items: EducationItem[] }) => {
         viewport={{ once: true, amount: 0.3 }}
         className="mb-4 text-xs font-semibold uppercase tracking-widest text-accent"
       >
-        // ACADEMICS
+        Academics
       </motion.div>
 
       <motion.h2
@@ -131,7 +131,7 @@ const Education = ({ items }: { items: EducationItem[] }) => {
       </motion.h2>
 
       <p className="mb-12 max-w-2xl text-sm leading-relaxed text-silver md:text-base">
-        The academic foundation behind the engineering.
+        Computer science, AI and machine learning at KIIT.
       </p>
 
       <div ref={grid} className="grid gap-5 md:grid-cols-3">

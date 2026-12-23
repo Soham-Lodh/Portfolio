@@ -174,6 +174,7 @@ export function ArcGallery({
     const start = () => {
     const gl = el.getContext("webgl2", { premultipliedAlpha: true, antialias: true });
     if (!gl) return;
+    pane.dataset.rendered = "true";
     const n = items.length;
 
     // The program and one finely divided plane, shared by every panel, so it can bend smoothly.
@@ -683,20 +684,21 @@ export function ArcGallery({
       ([entry]) => {
         if (!entry.isIntersecting) return;
         gate.disconnect();
-        dispose = start();
+        if (!reduced) dispose = start();
       },
       { rootMargin: "800px 0px" },
     );
     gate.observe(pane);
     return () => {
       gate.disconnect();
+      delete pane.dataset.rendered;
       dispose?.();
     };
   }, [items, accent, ink, titleWeight, captionWeight, ratio]);
 
   return (
     <section id={id} className={`relative ${className}`}>
-      <div ref={panel} className="relative h-svh touch-pan-y overflow-hidden select-none">
+      <div ref={panel} className="arc-panel relative h-svh touch-pan-y overflow-hidden select-none">
         {children}
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" />
         {cursor && (
@@ -704,7 +706,7 @@ export function ArcGallery({
             {cursor}
           </div>
         )}
-        <ul className="sr-only">
+        <ul className="arc-links">
           {items.map((it, i) => (
             <li key={i}>{it.href ? <a href={it.href}>{`${it.title}. ${it.caption ?? ""}`}</a> : `${it.title}. ${it.caption ?? ""}`}</li>
           ))}
