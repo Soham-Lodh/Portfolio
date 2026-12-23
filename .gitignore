@@ -34,7 +34,7 @@ coverage/
 .cache/
 .parcel-cache/
 .eslintcache
-
+.env.local
 # OS Files
 .DS_Store
 Thumbs.db
