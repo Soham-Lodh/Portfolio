@@ -12,6 +12,7 @@ import {
 import { SiLeetcode } from "react-icons/si";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
+import EmailOptions, { openEmailOptions } from "./components/EmailOptions";
 import CursorEffects from "./components/CursorEffects";
 import SkillSection from "./components/Skills";
 import { contactAPI, type Project } from "./api";
@@ -505,6 +506,8 @@ const Contact = () => {
                 <motion.a
                   key={label}
                   href={href}
+                  onClick={label === "Email" ? openEmailOptions : undefined}
+                  aria-haspopup={label === "Email" ? "dialog" : undefined}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
                   initial={{ opacity: 0, x: -30 }}
@@ -647,6 +650,8 @@ const Footer = () => {
                 <a
                   key={label}
                   href={href}
+                  onClick={label === "Email" ? openEmailOptions : undefined}
+                  aria-haspopup={label === "Email" ? "dialog" : undefined}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
                   aria-label={label}
@@ -722,6 +727,7 @@ export default function App({ initialProjects }: { initialProjects?: Project[] }
           <Contact />
         </main>
         <Footer />
+        <EmailOptions />
       </div>
     </div>
   );

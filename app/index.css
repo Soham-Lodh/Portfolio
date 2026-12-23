@@ -808,3 +808,27 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width: 639px) {
   .project-dialog { border-radius: var(--radius) var(--radius) 0 0; }
 }
+
+html:has(#email-options[open]) { overflow: hidden; }
+#email-options {
+  width: min(24rem, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#email-options::backdrop {
+  background: oklch(var(--obsidian) / .78);
+  backdrop-filter: blur(5px);
+}
+.email-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.email-action svg { flex-shrink: 0; }

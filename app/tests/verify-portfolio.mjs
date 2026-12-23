@@ -74,6 +74,23 @@ async function verifySearch(page, section, term, selector, count) {
   assert(await button.evaluate(el => el === document.activeElement));
 }
 
+async function verifyEmail(page, section) {
+  const trigger = page.locator(section + ' a[href^="mailto:"]');
+  await trigger.tap();
+  const dialog = page.getByRole("dialog", { name: "Email Soham" });
+  await dialog.waitFor();
+  const recipient = await dialog.locator("#email-address").innerText();
+  const gmail = new URL(await dialog.getByRole("link", { name: "Open Gmail" }).getAttribute("href"));
+  assert.equal(gmail.origin, "https://mail.google.com");
+  assert.equal(gmail.searchParams.get("view"), "cm");
+  assert.equal(gmail.searchParams.get("to"), recipient);
+  const mail = dialog.getByRole("link", { name: "Open default mail app" });
+  assert.equal(await mail.getAttribute("href"), `mailto:${recipient}`);
+  assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.keyboard.press("Escape");
+  assert(!await dialog.isVisible());
+}
+
 try {
   const book = projects[0];
   const term = book.title.toLowerCase();
@@ -116,6 +133,8 @@ try {
     await warm.page.setViewportSize({ width, height });
     await verifySearch(warm.page, "projects", term, "[data-project-book]", matches.length);
     await verifySearch(warm.page, "certifications", "postman", ".certificate-results li", 1);
+    await verifyEmail(warm.page, "#contact");
+    await verifyEmail(warm.page, "footer");
     assert(await warm.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     console.log(`Passed ${width} × ${height}`);
   }
