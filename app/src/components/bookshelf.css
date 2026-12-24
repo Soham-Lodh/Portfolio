@@ -538,9 +538,6 @@
   font-size: 11px;
   color: var(--body);
 }
-.reader-link.gleam-solid small {
-  color: color-mix(in oklch, var(--background) 78%, transparent);
-}
 .reader-foot {
   display: flex;
   justify-content: space-between;

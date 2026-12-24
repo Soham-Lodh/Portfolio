@@ -131,11 +131,8 @@ function paginate(
     if (text !== undefined) n.textContent = text;
     return n;
   };
-  const makeLink = (primary: boolean, strong: string, sub: string) => {
-    const a = make(
-      "a",
-      primary ? "reader-link gleam gleam-solid" : "reader-link gleam",
-    );
+  const makeLink = (strong: string, sub: string) => {
+    const a = make("a", "reader-link gleam");
     a.tabIndex = -1;
     const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     icon.setAttribute("viewBox", "0 0 24 24");
@@ -184,10 +181,10 @@ function paginate(
         d.append(make("h4", "reader-label", "Project links"));
         const wrap = make("div", "reader-links");
         if (project.liveLink)
-          wrap.append(makeLink(true, "Live demo", "Open the running project"));
+          wrap.append(makeLink("Live demo", "Open the running project"));
         if (project.githubLink)
           wrap.append(
-            makeLink(false, "Source code", "View the repository on GitHub"),
+            makeLink("Source code", "View the repository on GitHub"),
           );
         d.append(wrap);
         return d;
@@ -342,7 +339,7 @@ function BlockView({
                 href={project.liveLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="reader-link gleam gleam-solid"
+                className="reader-link gleam"
               >
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="reader-link-text">

@@ -100,6 +100,23 @@ async function verifyEmail(page, section) {
 }
 
 async function verifyActions(page) {
+  const icons = page.locator("a.gleam-icon, .contact-link .gleam-icon");
+  assert.equal(await icons.count(), 11, "Hero, contact and footer social links");
+  assert(await icons.evaluateAll(nodes => nodes.every(node => {
+    const style = getComputedStyle(node);
+    return style.animationName === "gleam-orbit" && style.animationPlayState === "running";
+  })), "Social icons must animate before hover");
+  assert(await page.locator(".gleam").evaluateAll(nodes => nodes.every(node => {
+    const style = getComputedStyle(node);
+    return style.backgroundColor.startsWith("rgba(") && style.color === "rgb(241, 238, 229)";
+  })), "Use translucent surfaces and light labels");
+  const contact = page.locator(".contact-link").first();
+  await contact.locator("span").hover();
+  await page.waitForFunction(() => {
+    const icon = document.querySelector(".contact-link .gleam-icon");
+    return getComputedStyle(icon, "::before").getPropertyValue("--gleam-arc") === "18%";
+  });
+  await page.mouse.move(0, 0);
   const resume = page.locator("a[download]");
   assert.equal(await resume.evaluate(el => getComputedStyle(el).animationName), "gleam-orbit");
   await page.route("**/resume.pdf", route => route.fulfill({ status: 503 }), { times: 1 });
@@ -112,6 +129,7 @@ async function verifyActions(page) {
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await resume.evaluate(el => getComputedStyle(el).animationName), "none");
+  assert(await icons.evaluateAll(nodes => nodes.every(node => getComputedStyle(node).animationName === "none")));
   let open;
   const moduleGate = new Promise(resolve => { open = resolve; });
   await page.route("**/assets/ProjectBookReader-*.js", async route => {

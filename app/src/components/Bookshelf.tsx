@@ -701,7 +701,7 @@ function Book({
             </span>
             <button
               type="button"
-              className="gleam gleam-solid"
+              className="gleam"
               disabled={detailsState === "pending"}
               aria-busy={detailsState === "pending"}
               data-state={detailsState}
