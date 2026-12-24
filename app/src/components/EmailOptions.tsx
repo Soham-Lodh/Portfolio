@@ -1,6 +1,7 @@
-import { useRef, useState, type MouseEvent } from "react";
-import { ArrowUpRight, Check, Copy, Mail, X } from "lucide-react";
+import { useRef, type MouseEvent } from "react";
+import { ArrowUpRight, Copy, Mail, X } from "lucide-react";
 import { SiGmail } from "react-icons/si";
+import { ActionLabel, useAction } from "./ActionFeedback";
 import { EMAIL_ADDRESS } from "../data/portfolio";
 
 const gmail = "https://mail.google.com/mail/?" + new URLSearchParams({
@@ -19,18 +20,18 @@ export function openEmailOptions(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 export default function EmailOptions() {
-  const [copy, setCopy] = useState<"idle" | "copied" | "manual">("idle");
+  const copy = useAction();
   const address = useRef<HTMLParagraphElement>(null);
 
-  async function copyAddress() {
-    try {
-      await navigator.clipboard.writeText(EMAIL_ADDRESS);
-      setCopy("copied");
-    } catch {
-      // Clipboard permission can be denied in embedded browsers.
-      if (address.current) window.getSelection()?.selectAllChildren(address.current);
-      setCopy("manual");
-    }
+  function copyAddress() {
+    void copy.run(async signal => {
+      try {
+        await navigator.clipboard.writeText(EMAIL_ADDRESS);
+      } catch (error) {
+        if (!signal.aborted && address.current) window.getSelection()?.selectAllChildren(address.current);
+        throw error;
+      }
+    });
   }
 
   return (
@@ -39,7 +40,7 @@ export default function EmailOptions() {
       aria-labelledby="email-options-title"
       aria-describedby="email-address"
       className="m-auto rounded-3xl border border-silver/20 bg-graphite p-5 text-pearl shadow-2xl sm:p-6"
-      onClose={() => setCopy("idle")}
+      onClose={copy.reset}
       onClick={event => {
         if (event.target !== event.currentTarget) return;
         const box = event.currentTarget.getBoundingClientRect();
@@ -53,7 +54,7 @@ export default function EmailOptions() {
         <h2 id="email-options-title" className="text-3xl">Email Soham</h2>
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center rounded-full text-silver hover:bg-elevated hover:text-pearl"
+          className="gleam gleam-icon"
           aria-label="Close email options"
           onClick={event => event.currentTarget.closest("dialog")?.close()}
         >
@@ -65,21 +66,29 @@ export default function EmailOptions() {
       </p>
       <div className="grid gap-2">
         <a href={gmail} target="_blank" rel="noopener noreferrer"
-          className="email-action bg-accent text-obsidian hover:bg-pearl">
+          className="email-action gleam gleam-solid">
           <SiGmail size={18} aria-hidden="true" />
           Open Gmail
           <ArrowUpRight size={18} className="ml-auto" aria-hidden="true" />
         </a>
-        <a href={`mailto:${EMAIL_ADDRESS}`} className="email-action bg-elevated hover:text-accent">
+        <a href={`mailto:${EMAIL_ADDRESS}`} className="email-action gleam">
           <Mail size={18} aria-hidden="true" />
           Open default mail app
         </a>
-        <button type="button" className="email-action text-accent hover:bg-elevated" onClick={copyAddress}>
-          {copy === "copied" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-          <span role="status">{copy === "copied" ? "Address copied" : "Copy email address"}</span>
+        <button
+          type="button"
+          className="email-action gleam"
+          disabled={copy.pending}
+          aria-busy={copy.pending}
+          data-state={copy.state}
+          onClick={copyAddress}
+        >
+          <ActionLabel state={copy.state} pending="Copying…" success="Address copied" retry="Retry copy">
+            <Copy size={18} aria-hidden="true" /> Copy email address
+          </ActionLabel>
         </button>
       </div>
-      {copy === "manual" && (
+      {copy.state === "error" && (
         <p role="status" className="mt-2 text-base text-silver">
           Select the email address above and choose Copy.
         </p>

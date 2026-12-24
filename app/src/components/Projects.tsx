@@ -114,11 +114,7 @@ const Projects = ({
                 setSelectedDomain(domain === "All" ? null : domain)
               }
               aria-pressed={isActive}
-              className={`min-h-11 shrink-0 rounded-full border px-1.5 py-2.5 text-sm min-[360px]:px-3 sm:px-5 font-semibold transition-colors duration-300 ${
-                isActive
-                  ? "border-accent/60 bg-accent text-obsidian"
-                  : "border-silver/15 bg-graphite text-silver hover:border-accent/40 hover:text-pearl"
-              }`}
+              className="gleam shrink-0 px-1.5 py-2.5 text-sm min-[360px]:px-3 sm:px-5"
             >
               {domain}
             </button>
@@ -140,7 +136,7 @@ const Projects = ({
             <p role="alert">Could not load projects.</p>
             <button
               type="button"
-              className="rounded-full border border-silver/20 px-5 py-3"
+              className="gleam px-5 py-3"
               onClick={() => {
                 setLoading(true);
                 setError(false);

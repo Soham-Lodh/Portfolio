@@ -29,7 +29,7 @@ export default function SectionSearch({ label, hint, value, onChange, input }: P
     <div
       role="search"
       aria-label={label}
-      className="section-search"
+      className="section-search gleam gleam-field"
       data-open={open}
       onBlur={event => {
         if (!value.trim() && !event.currentTarget.contains(event.relatedTarget)) {
@@ -102,7 +102,7 @@ export function NoMatches({ section, suggestion, reset }: {
       </div>
       <button
         type="button"
-        className="min-h-11 rounded-full border border-accent/40 px-5 text-base font-semibold text-accent hover:bg-accent/10"
+        className="gleam px-5 text-base"
         onClick={reset}
       >
         Show all {section}

@@ -99,6 +99,75 @@ async function verifyEmail(page, section) {
   assert(!await dialog.isVisible());
 }
 
+async function verifyActions(page) {
+  const resume = page.locator("a[download]");
+  assert.equal(await resume.evaluate(el => getComputedStyle(el).animationName), "gleam-orbit");
+  await page.route("**/resume.pdf", route => route.fulfill({ status: 503 }), { times: 1 });
+  await resume.click();
+  await page.getByText("Retry download").waitFor();
+  const [file] = await Promise.all([page.waitForEvent("download"), resume.click()]);
+  assert.equal(await file.failure(), null);
+  assert.equal(file.suggestedFilename(), "Soham-Lodh-Resume.pdf");
+  await page.getByText("Download started").waitFor();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await resume.evaluate(el => getComputedStyle(el).animationName), "none");
+  let open;
+  const moduleGate = new Promise(resolve => { open = resolve; });
+  await page.route("**/assets/ProjectBookReader-*.js", async route => {
+    await moduleGate;
+    await route.continue();
+  });
+  await page.locator(".book-actions button").first().click();
+  await page.locator('.book-actions button:disabled[aria-busy="true"]').waitFor();
+  open();
+  await page.locator(".reader-close").click();
+  await page.locator(".reader-overlay").waitFor({ state: "detached" });
+
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    configurable: true, value: { writeText: async () => { throw new Error("Access denied"); } },
+  }));
+  await page.locator('#contact a[href^="mailto:"]').click();
+  await page.getByRole("button", { name: "Copy email address" }).click();
+  const retry = page.getByRole("button", { name: "Retry copy" });
+  await retry.waitFor();
+  const recipient = await page.locator("#email-address").innerText();
+  assert.equal(await page.evaluate(() => getSelection().toString()), recipient);
+  await page.evaluate(() => { navigator.clipboard.writeText = async text => { window.copied = text; }; });
+  await retry.click();
+  await page.getByText("Address copied").waitFor();
+  assert.equal(await page.evaluate(() => window.copied), recipient);
+  await page.keyboard.press("Escape");
+
+  // Hold the first submission to exercise duplicate submits. Never send real mail.
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const requests = [];
+  await page.route("**/user/contact", async route => {
+    requests.push(route.request().postDataJSON());
+    const success = requests.length > 1;
+    await gate;
+    await route.fulfill({ json: { success, message: "Please retry" } });
+  });
+  const form = page.locator("#contact form");
+  const submit = form.locator('button[type="submit"]');
+  const draft = { name: "Test User", email: "test@example.com", message: "A test message" };
+  for (const [name, value] of Object.entries(draft)) await form.locator(`[name="${name}"]`).fill(value);
+  await submit.click();
+  await form.locator('button:disabled[aria-busy="true"]').waitFor();
+  await form.evaluate(el => el.requestSubmit());
+  release();
+  await form.getByRole("alert").waitFor();
+  assert.deepEqual(requests, [draft]);
+  assert.equal(await form.locator("textarea").inputValue(), draft.message);
+  await form.getByRole("button", { name: "Try again" }).click();
+  await form.getByText("Message sent").waitFor();
+  assert.deepEqual(requests, [draft, draft]);
+  assert.equal(await form.locator("textarea").inputValue(), "");
+  await form.locator("textarea").fill("New message");
+  assert.equal(await submit.innerText(), "Send Message");
+}
+
 try {
   const book = projects[0];
   const term = book.title.toLowerCase();
@@ -191,6 +260,8 @@ try {
   const plates = await intro.page.locator(".book-cover [data-plate]").evaluateAll(nodes =>
     nodes.map(n => n.dataset.plate));
   assert.equal(new Set(plates).size, Math.min(10, projects.length));
+  await verifyActions(intro.page);
+  console.log("Passed action feedback, retries and reduced motion");
   await intro.page.close();
   console.log("Passed signature hold, overlapping flash and dissolve, and distinct project covers");
 
