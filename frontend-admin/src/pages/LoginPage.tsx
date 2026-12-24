@@ -24,7 +24,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-obsidian flex items-center justify-center px-4 py-10">
+    <main className="relative min-h-screen bg-obsidian flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         {/* Logo/Title */}
         <div className="text-center mb-8">
@@ -38,11 +38,14 @@ export const LoginPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email Field */}
             <div>
-              <label className="flex items-center gap-2 text-text-light mb-2">
+              <label htmlFor="admin-email" className="flex items-center gap-2 text-text-light mb-2">
                 <Mail size={18} className="text-accent-red" />
                 <span>Email</span>
               </label>
               <input
+                id="admin-email"
+                name="email"
+                autoComplete="username"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -55,11 +58,14 @@ export const LoginPage: React.FC = () => {
 
             {/* Password Field */}
             <div>
-              <label className="flex items-center gap-2 text-text-light mb-2">
+              <label htmlFor="admin-password" className="flex items-center gap-2 text-text-light mb-2">
                 <Lock size={18} className="text-accent-red" />
                 <span>Password</span>
               </label>
               <input
+                id="admin-password"
+                name="password"
+                autoComplete="current-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -98,7 +104,7 @@ export const LoginPage: React.FC = () => {
           © {new Date().getFullYear()} Soham Lodh. All rights reserved.
         </p>
       </div>
-    </div>
+    </main>
   );
 };
 

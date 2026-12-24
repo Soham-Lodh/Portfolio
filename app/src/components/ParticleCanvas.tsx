@@ -123,69 +123,151 @@ function paintFallback(el: HTMLCanvasElement) {
 export default function ParticleCanvas({ active, reduced }: { active: boolean; reduced: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const start = useRef<(() => void) | null>(null);
+  const stop = useRef<(() => void) | null>(null);
+  const wanted = useRef(false);
 
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    const gl = el.getContext("webgl", { antialias: false, depth: false });
-    if (!gl) return paintFallback(el);
+    wanted.current = active && !reduced;
+    let cleanup = () => {};
+    const measure = () => ({
+      width: Math.max(1, el.clientWidth),
+      height: Math.max(1, el.clientHeight),
+    });
 
-    let field = createField(gl);
-    let raf = 0;
-    let elapsed = 0;
-    let last = 0;
-    let running = false;
-    const resize = () => {
-      el.width = Math.max(1, el.clientWidth);
-      el.height = Math.max(1, el.clientHeight);
-      field?.resize(el.width, el.height);
-      field?.draw(elapsed);
-    };
-    const tick = (now: number) => {
-      elapsed += Math.min((now - last) / 1000, 0.05);
-      last = now;
-      field?.draw(elapsed);
-      raf = requestAnimationFrame(tick);
-    };
-    const resume = () => {
-      cancelAnimationFrame(raf);
-      if (!running || document.hidden || !field || gl.isContextLost()) return;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
-    };
-    const lost = (event: Event) => {
-      event.preventDefault();
-      cancelAnimationFrame(raf);
-    };
-    const restore = () => {
-      field = createField(gl);
+    // Fallback renderer on this thread, used when a worker cannot own the
+    // canvas or WebGL is unavailable.
+    const setupMain = () => {
+      const gl = el.getContext("webgl", { antialias: false, depth: false });
+      if (!gl) {
+        const clear = paintFallback(el);
+        cleanup = () => clear?.();
+        return;
+      }
+
+      let field = createField(gl);
+      let raf = 0;
+      let elapsed = 0;
+      let last = 0;
+      let running = false;
+      const resize = () => {
+        el.width = Math.max(1, el.clientWidth);
+        el.height = Math.max(1, el.clientHeight);
+        field?.resize(el.width, el.height);
+        field?.draw(elapsed);
+      };
+      const tick = (now: number) => {
+        elapsed += Math.min((now - last) / 1000, 0.05);
+        last = now;
+        field?.draw(elapsed);
+        raf = requestAnimationFrame(tick);
+      };
+      const resume = () => {
+        cancelAnimationFrame(raf);
+        if (!running || document.hidden || !field || gl.isContextLost()) return;
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      };
+      const lost = (event: Event) => {
+        event.preventDefault();
+        cancelAnimationFrame(raf);
+      };
+      const restore = () => {
+        field = createField(gl);
+        resize();
+        resume();
+      };
+      // Paint once under the opaque signature and reuse that frame during
+      // the dissolve. No continuous GPU work while the intro covers the page.
       resize();
-      resume();
+      start.current = () => {
+        running = true;
+        resume();
+      };
+      stop.current = () => {
+        running = false;
+        cancelAnimationFrame(raf);
+      };
+      window.addEventListener("resize", resize);
+      document.addEventListener("visibilitychange", resume);
+      el.addEventListener("webglcontextlost", lost);
+      el.addEventListener("webglcontextrestored", restore);
+      cleanup = () => {
+        start.current = stop.current = null;
+        window.removeEventListener("resize", resize);
+        document.removeEventListener("visibilitychange", resume);
+        el.removeEventListener("webglcontextlost", lost);
+        el.removeEventListener("webglcontextrestored", restore);
+        cancelAnimationFrame(raf);
+        field?.dispose();
+      };
+      if (wanted.current) start.current?.();
     };
-    // Paint once under the opaque signature and reuse that frame during
-    // the dissolve. No continuous GPU work while the intro covers the page.
-    resize();
-    start.current = () => {
-      running = true;
-      resume();
-    };
-    window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", resume);
-    el.addEventListener("webglcontextlost", lost);
-    el.addEventListener("webglcontextrestored", restore);
-    return () => {
-      start.current = null;
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", resume);
-      el.removeEventListener("webglcontextlost", lost);
-      el.removeEventListener("webglcontextrestored", restore);
-      cancelAnimationFrame(raf);
-      field?.dispose();
-    };
-  }, [reduced]);
+
+    // A dedicated worker owns the WebGL context when the browser allows it,
+    // so context creation and shader setup never block the page. The worker
+    // probes support before the canvas is transferred.
+    if (
+      typeof Worker !== "undefined" &&
+      typeof OffscreenCanvas !== "undefined" &&
+      "transferControlToOffscreen" in el
+    ) {
+      const worker = new Worker(new URL("../star-worker.ts", import.meta.url), {
+        type: "module",
+      });
+      let disposed = false;
+      let live = false;
+      const onResize = () => {
+        if (live) worker.postMessage({ type: "resize", ...measure() });
+      };
+      const endWorker = () => {
+        disposed = true;
+        window.removeEventListener("resize", onResize);
+        worker.terminate();
+        start.current = stop.current = null;
+      };
+      const fallback = () => {
+        if (disposed || live) return;
+        endWorker();
+        setupMain();
+      };
+      worker.onmessage = (event: MessageEvent) => {
+        const type = event.data?.type;
+        if (type === "painted") {
+          // The first frame is on screen before the signature lifts.
+          if (document.querySelector(".signature-intro")) el.dataset.painted = "1";
+          return;
+        }
+        if (disposed) return;
+        if (type === "unsupported") return fallback();
+        if (type !== "ready") return;
+        try {
+          const surface = el.transferControlToOffscreen();
+          live = true;
+          worker.postMessage({ type: "init", canvas: surface, ...measure() }, [surface]);
+          if (wanted.current) worker.postMessage({ type: "start" });
+          window.addEventListener("resize", onResize);
+          start.current = () => worker.postMessage({ type: "start" });
+          stop.current = () => worker.postMessage({ type: "stop" });
+        } catch {
+          fallback();
+        }
+      };
+      worker.onerror = fallback;
+      cleanup = endWorker;
+      worker.postMessage({ type: "probe" });
+      return () => cleanup();
+    }
+
+    setupMain();
+    return () => cleanup();
+  }, []);
 
   useEffect(() => {
-    if (active && !reduced) start.current?.();
+    wanted.current = active && !reduced;
+    if (wanted.current) start.current?.();
+    else stop.current?.();
   }, [active, reduced]);
 
   return (

@@ -5,12 +5,20 @@ import {
   Navigate,
   useLocation,
 } from 'react-router-dom';
-import { useEffect } from 'react';
-import LoginPage from './pages/LoginPage.js';
-import DashboardPage from './pages/DashboardPage.js';
-import ProjectsPage from './pages/ProjectsPage.js';
-import MessagesPage from './pages/MessagesPage.js';
+import { lazy, Suspense, useEffect } from 'react';
+import { LoadingSpinner } from './components/UI.js';
 import ProtectedRoute from './components/ProtectedRoute.js';
+
+const LoginPage = lazy(() => import('./pages/LoginPage.js'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage.js'));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage.js'));
+const MessagesPage = lazy(() => import('./pages/MessagesPage.js'));
+
+const RouteFallback = () => (
+  <div className="flex min-h-screen items-center justify-center bg-bg-deep">
+    <LoadingSpinner />
+  </div>
+);
 
 function App() {
   return (
@@ -36,7 +44,8 @@ function AppRoutes() {
   }, [location]);
 
   return (
-    <Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
         <Route path="/login" element={<LoginPage />} />
 
         {/* Protected Routes */}
@@ -68,7 +77,8 @@ function AppRoutes() {
         {/* Default Route */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 

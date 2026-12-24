@@ -92,10 +92,26 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
     const content = document.getElementById("portfolio");
     if (content) content.inert = true;
     const paths = Array.from(guides.current.querySelectorAll("path"));
-    const lengths = reduced ? [] : paths.map(prepareGuide);
+    const lengths: number[] = [];
     let frame = 0;
     let startTime: number | undefined;
     let current = 0;
+    let shownTip = "";
+    let tipOpacity = "";
+
+    // Sample a stroke's guide only when the pen reaches it, so startup does not
+    // measure every path at once.
+    const prepare = (index: number) => {
+      if (lengths[index]) return lengths[index];
+      const path = paths[index];
+      const length = prepareGuide(path, index);
+      lengths[index] = length;
+      // Extra gap prevents a second round cap appearing at the far end.
+      path.setAttribute("stroke-dasharray", `${length + 1} ${length + 2}`);
+      path.setAttribute("stroke-dashoffset", String(length + 1));
+      path.setAttribute("opacity", "1");
+      return length;
+    };
 
     const finish = () => {
       tip.style.opacity = "0";
@@ -107,8 +123,9 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       startTime ??= now;
       const elapsed = now - startTime;
       while (current < strokes.length && elapsed >= strokes[current].end) {
-        paths[current].setAttribute("opacity", "1");
-        paths[current].setAttribute("stroke-dashoffset", "0");
+        const done = paths[current];
+        done.setAttribute("opacity", "1");
+        if (lengths[current]) done.setAttribute("stroke-dashoffset", "0");
         current++;
       }
       if (current === strokes.length) return finish();
@@ -116,13 +133,21 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       const start = strokes[current - 1]?.end ?? 0;
       const phase = (elapsed - start) / (strokes[current].end - start);
       const path = paths[current];
-      const distance = lengths[current] * penProgress(phase, current);
+      const distance = prepare(current) * penProgress(phase, current);
       const point = path.getPointAtLength(distance);
-      path.setAttribute("opacity", "1");
       path.setAttribute("stroke-dashoffset", String(lengths[current] + 1 - distance));
-      tip.setAttribute("transform", `translate(${point.x} ${point.y})`);
+      // Attribute writes trigger style work, so only touch the nib when it moves.
+      const at = `translate(${point.x} ${point.y})`;
+      if (at !== shownTip) {
+        shownTip = at;
+        tip.setAttribute("transform", at);
+      }
       const remaining = strokes[strokes.length - 1].end - elapsed;
-      tip.style.opacity = String(Math.min(1, elapsed / 32, remaining / 40));
+      const opacity = String(Math.min(1, elapsed / 32, remaining / 40));
+      if (opacity !== tipOpacity) {
+        tipOpacity = opacity;
+        tip.style.opacity = opacity;
+      }
       frame = requestAnimationFrame(draw);
     };
 
@@ -130,12 +155,7 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       finish();
     } else {
       outline.setAttribute("mask", "url(#signature-ink)");
-      paths.forEach((path, i) => {
-        // Extra gap prevents a second round cap appearing at the far end.
-        path.setAttribute("stroke-dasharray", `${lengths[i] + 1} ${lengths[i] + 2}`);
-        path.setAttribute("stroke-dashoffset", String(lengths[i] + 1));
-        path.setAttribute("opacity", "0");
-      });
+      paths.forEach((path) => path.setAttribute("opacity", "0"));
       frame = requestAnimationFrame(draw);
     }
 

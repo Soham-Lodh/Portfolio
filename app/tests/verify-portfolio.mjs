@@ -101,7 +101,12 @@ try {
   await page.waitForSelector("[data-shelf-skeleton]", { state: "attached" });
   await page.waitForFunction(() => document.querySelector("#portfolio").inert);
   const stars = page.locator(".star-field");
-  assert(await stars.evaluate(el => el.width === innerWidth && window.paintedUnderSignature));
+  // The star field paints on a worker when OffscreenCanvas is available, so
+  // wait for its first-frame acknowledgement alongside the main-thread hook.
+  await page.waitForFunction(() => {
+    const el = document.querySelector(".star-field");
+    return el.width === innerWidth && (window.paintedUnderSignature || el.dataset.painted === "1");
+  });
   await page.keyboard.press("Escape");
   await page.waitForSelector(".signature-intro", { state: "detached" });
   await page.addStyleTag({ content: ".handoff[data-reveal] > * { animation-play-state: paused !important }" });

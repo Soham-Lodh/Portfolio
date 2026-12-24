@@ -61,6 +61,21 @@ if (!dev) {
     const css = await readFile("dist" + cssLink[1], "utf8");
     html = html.replace(cssLink[0], () => `<style>${css}</style>`);
   }
+  // Keep the API preconnect on the origin the client will actually call.
+  const preconnect = html.match(/[ \t]*<link rel="preconnect"[^>]*>\r?\n/);
+  let apiOrigin = "";
+  try {
+    apiOrigin = new URL(API_BASE_URL).origin;
+  } catch {}
+  if (preconnect) {
+    const local = /^https?:\/\/(localhost|127\.0\.0\.1)/.test(apiOrigin);
+    html = html.replace(
+      preconnect[0],
+      apiOrigin && !local
+        ? `    <link rel="preconnect" href="${apiOrigin}" crossorigin />\n`
+        : "",
+    );
+  }
   const snapshot = JSON.stringify(projects ?? null).replaceAll("<", "\\u003c");
   const body = render(projects);
   // Preload the two font files the page draws with, and describe the project list for crawlers.

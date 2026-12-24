@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Header } from '../components/Header.js';
 import { Sidebar } from '../components/Sidebar.js';
 import { LoadingSpinner, Alert, Modal } from '../components/UI.js';
-import { projectAPI } from '../services/adminAPI.js';
+import { projectAPI, userProjectAPI } from '../services/adminAPI.js';
 import { Project } from '../types/index.js';
 import { useAdmin } from '../hooks/useAdmin.js';
 import { Edit2, Trash2, Plus } from 'lucide-react';
@@ -24,8 +24,7 @@ export const ProjectsPage: React.FC = () => {
   const loadProjects = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/user/projects`);
-      const data = await response.json();
+      const data = await userProjectAPI.getAll();
       setProjects(data.projects || []);
     } catch (err: any) {
       setError('Failed to load projects');

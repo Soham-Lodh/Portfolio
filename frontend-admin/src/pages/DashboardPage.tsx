@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Header } from '../components/Header.js';
 import { Sidebar } from '../components/Sidebar.js';
 import { LoadingSpinner, Alert } from '../components/UI.js';
-import { messagesAPI} from '../services/adminAPI.js';
+import { messagesAPI, userProjectAPI } from '../services/adminAPI.js';
 import { Project, Message } from '../types/index.js';
 import { useAdmin } from '../hooks/useAdmin.js';
 import { MessageSquare, Folder, TrendingUp } from 'lucide-react';
@@ -25,14 +25,11 @@ export const DashboardPage: React.FC = () => {
 
       // Fetch projects and messages in parallel
       const [projectsRes, messagesRes] = await Promise.all([
-        fetch(`${import.meta.env.VITE_API_BASE_URL}/user/projects`),
+        userProjectAPI.getAll(),
         messagesAPI.getAll(),
       ]);
 
-      if (projectsRes.ok) {
-        const projectsData = await projectsRes.json();
-        setProjects(projectsData.projects || []);
-      }
+      setProjects(projectsRes.projects || []);
 
       if (messagesRes.success) {
         setMessages(messagesRes.messages || []);
