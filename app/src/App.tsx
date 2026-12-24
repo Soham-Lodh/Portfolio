@@ -194,7 +194,7 @@ const Navbar = () => {
             <a
               href="#contact"
               onClick={handleNavClick}
-              className="gleam gleam-solid mt-3 px-8 py-3 text-lg"
+              className="gleam mt-3 px-8 py-3 text-lg"
             >
               Connect with Me
             </a>{" "}
@@ -276,7 +276,7 @@ const Hero = () => {
         >
           <a
             href="#projects"
-            className="gleam gleam-solid"
+            className="gleam"
           >
             View Projects
           </a>
@@ -528,13 +528,10 @@ const Contact = () => {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ delay: i * 0.1 }}
-                  className="flex min-h-11 items-center gap-4 group"
+                  className="contact-link flex min-h-11 items-center gap-4 group"
                 >
                   <div className="gleam gleam-icon">
-                    <Icon
-                      size={18}
-                      className="text-silver group-hover:text-accent"
-                    />
+                    <Icon size={18} aria-hidden="true" />
                   </div>
                   <span className="min-w-0 break-words text-silver group-hover:text-accent transition-colors">
                     {value}
@@ -597,7 +594,7 @@ const Contact = () => {
               disabled={submission.pending}
               aria-busy={submission.pending}
               data-state={submission.state}
-              className="gleam gleam-solid w-full min-h-12 py-3 text-lg"
+              className="gleam w-full min-h-12 py-3 text-lg"
             >
               <ActionLabel state={submission.state} pending="Sending…" success="Message sent" retry="Try again">
                 Send Message

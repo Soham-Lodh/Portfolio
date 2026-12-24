@@ -8,12 +8,12 @@
 @property --gleam-offset {
   syntax: "<angle>";
   initial-value: 0deg;
-  inherits: false;
+  inherits: true;
 }
 @property --gleam-arc {
   syntax: "<percentage>";
   initial-value: 5%;
-  inherits: false;
+  inherits: true;
 }
 
 :where(.gleam) {
@@ -30,68 +30,64 @@
   --gleam-angle: 0deg;
   --gleam-arc: 5%;
   --gleam-offset: 0deg;
-  --fill: var(--surface);
-  --ink: var(--heading);
-  --rim: rgb(var(--silver) / .29);
+  --fill: rgb(var(--graphite) / .48);
+  --rim: rgb(var(--silver) / .38);
   --warm: rgb(var(--infrared));
   --shine: var(--heading);
   --wash: rgb(var(--infrared) / .28);
-  --speckle: .32;
-  --sheen: .13;
-  --sweep: 4.8s;
+  --speckle: .35;
+  --sheen: .14;
+  --sweep: 4s;
   --ease: .65s cubic-bezier(.25, 1, .5, 1);
   isolation: isolate;
   overflow: hidden;
   border-radius: 999px;
   border: 1px solid transparent;
-  color: var(--ink);
-  background:
-    linear-gradient(var(--fill), var(--fill)) padding-box,
-    conic-gradient(
-      from calc(var(--gleam-angle) - var(--gleam-offset)),
-      transparent, var(--warm) var(--gleam-arc),
-      var(--shine) calc(var(--gleam-arc) * 2),
-      var(--warm) calc(var(--gleam-arc) * 3),
-      transparent calc(var(--gleam-arc) * 4)
-    ) border-box,
-    linear-gradient(var(--rim), var(--rim)) border-box;
+  color: var(--heading);
+  background: var(--fill);
   box-shadow: inset 0 1px 1px rgb(var(--pearl) / .08), inset 0 -2px 5px rgb(0 0 0 / .1);
   outline-offset: 4px;
   -webkit-tap-highlight-color: transparent;
 }
 
-.gleam-solid, .gleam[aria-pressed="true"] {
-  --fill: var(--accent);
-  --ink: var(--background);
-  --rim: var(--secondary);
-  --wash: rgb(var(--infrared) / .22);
-  --speckle: .16;
-  --sheen: .32;
-  --sweep: 3.6s;
+/* The cover underneath can be light paper. Keep its texture visible and the
+   labels legible. Selected filters keep a bright rim throughout the sweep. */
+.book-actions .gleam { --fill: rgb(var(--graphite) / .84); }
+.gleam[aria-pressed="true"] {
+  --rim: var(--accent);
+  --fill: rgb(var(--palladium) / .15);
+  font-weight: 700;
 }
 
 .gleam::before, .gleam::after {
   content: "";
   position: absolute;
   pointer-events: none;
+  border-radius: inherit;
   z-index: -1;
 }
+/* Cut the centre out of the rim so the rotating gradient never paints a
+   solid wedge through the translucent surface. */
 .gleam::before {
-  inset: 2px;
-  border-radius: inherit;
-  background: radial-gradient(circle, currentColor .55px, transparent .9px) 0 0 / 4px 4px;
-  mask-image: conic-gradient(from calc(var(--gleam-angle) + 40deg), black, transparent 11% 89%, black);
-  opacity: var(--speckle);
+  inset: 0;
+  padding: 1px;
+  background:
+    conic-gradient(
+      from calc(var(--gleam-angle) - var(--gleam-offset)),
+      transparent, var(--warm) var(--gleam-arc),
+      var(--shine) calc(var(--gleam-arc) * 2),
+      var(--warm) calc(var(--gleam-arc) * 3),
+      transparent calc(var(--gleam-arc) * 4)
+    ), var(--rim);
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
 }
 .gleam::after {
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: 120%;
-  aspect-ratio: 1;
-  background: linear-gradient(-50deg, transparent 34%, var(--shine), transparent 66%);
-  mask-image: radial-gradient(circle at bottom, transparent 42%, black);
-  opacity: var(--sheen);
+  inset: 2px;
+  background:
+    radial-gradient(circle, rgb(var(--pearl) / var(--speckle)) .55px, transparent .9px) 0 0 / 4px 4px,
+    radial-gradient(ellipse closest-side, transparent 25%, rgb(var(--pearl) / var(--sheen)));
+  mask-image: conic-gradient(from calc(var(--gleam-angle) + 40deg), black, transparent 14% 86%, black);
 }
 
 .gleam-icon {
@@ -99,26 +95,20 @@
   height: 44px;
   flex-shrink: 0;
 }
-.gleam-icon, .gleam-field {
-  --warm: var(--body);
-  --shine: var(--secondary);
-  --speckle: .14;
-  --sheen: .06;
-}
-.gleam:where(:focus-visible, .gleam-field:focus-within, :active, [aria-busy="true"]) {
+.gleam:where(:focus-visible, .gleam-field:focus-within, :active, [aria-busy="true"]),
+.contact-link:is(:focus-visible, :active) .gleam-icon {
   --gleam-arc: 18%;
   --gleam-offset: 95deg;
-  --warm: rgb(var(--infrared));
-  --shine: var(--heading);
+  --sheen: .26;
   box-shadow: inset 0 -9px 22px -8px var(--wash), 0 0 16px rgb(var(--infrared) / .12);
 }
 .gleam:focus-visible { outline: 2px solid var(--heading); }
 @media (hover: hover) {
-  .gleam:hover:not(:disabled, [aria-disabled="true"]) {
+  .gleam:hover:not(:disabled, [aria-disabled="true"]),
+  .contact-link:hover .gleam-icon {
     --gleam-arc: 18%;
     --gleam-offset: 95deg;
-    --warm: rgb(var(--infrared));
-    --shine: var(--heading);
+    --sheen: .26;
     box-shadow: inset 0 -9px 22px -8px var(--wash), 0 0 16px rgb(var(--infrared) / .12);
   }
 }
@@ -131,15 +121,13 @@
   cursor: progress;
 }
 .gleam[data-state="success"] {
-  --fill: var(--secondary);
-  --ink: var(--background);
-  --warm: var(--heading);
+  --rim: var(--secondary);
+  --warm: var(--accent);
 }
 .gleam[data-state="error"] { --rim: rgb(var(--infrared)); }
 
 @keyframes gleam-orbit { to { --gleam-angle: 360deg; } }
-@keyframes gleam-shimmer { to { rotate: 360deg; } }
-@keyframes gleam-breathe { 50% { scale: 1.15; } }
+@keyframes gleam-breathe { 50% { opacity: .68; } }
 @media (prefers-reduced-motion: no-preference) {
   .gleam {
     transition: --gleam-arc var(--ease), --gleam-offset var(--ease),
@@ -147,18 +135,13 @@
     animation: gleam-orbit var(--sweep) linear infinite;
   }
   .gleam::after {
-    animation: gleam-shimmer var(--sweep) linear infinite, gleam-breathe 4.5s ease-in-out infinite;
-    transition: opacity .3s;
+    animation: gleam-breathe 4.5s ease-in-out infinite;
   }
-  .gleam:where(:hover, :focus-visible, .gleam-field:focus-within)::after {
-    opacity: calc(var(--sheen) + .12);
-  }
-  :is(button, a).gleam:active:not(:disabled, [aria-disabled="true"]) {
+  :is(button, a).gleam:active:not(:disabled, [aria-disabled="true"]),
+  .contact-link:active .gleam-icon {
     translate: 0 1px;
     scale: .975;
   }
-  .gleam:where(.gleam-icon, .gleam-field):not(:hover, :focus-visible, .gleam-field:focus-within),
-  .gleam:where(.gleam-icon, .gleam-field):not(:hover, :focus-visible, .gleam-field:focus-within)::after,
   .gleam:disabled:not([aria-busy="true"]),
   .gleam:disabled:not([aria-busy="true"])::after,
   .signature-intro ~ #portfolio .gleam,
