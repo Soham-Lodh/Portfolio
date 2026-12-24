@@ -57,6 +57,14 @@ async function verifySearch(page, section, term, selector, count) {
   const root = page.locator("#" + section);
   await root.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
   const button = root.getByRole("button", { name: "Search " + section });
+  if (section === "projects") {
+    await page.evaluate(() => document.fonts.ready);
+    const filter = await root.getByRole("button", { name: "AI/ML", exact: true }).boundingBox();
+    const search = await button.boundingBox();
+    const gap = search.x - filter.x - filter.width;
+    assert(gap >= 0 && gap <= 14, `Search gap at ${page.viewportSize().width}px was ${gap}px`);
+    assert(Math.abs(search.y + search.height / 2 - filter.y - filter.height / 2) <= 1);
+  }
   const field = root.getByRole("searchbox");
   await button.click();
   assert(await field.evaluate(el => el === document.activeElement));

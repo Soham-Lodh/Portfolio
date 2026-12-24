@@ -76,25 +76,15 @@ const Projects = ({
         // MY WORK
       </motion.div>
 
-      <div className="search-heading mb-4">
-        <motion.h2
-          id="projects-heading"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
-          className="text-4xl font-bold text-pearl md:text-5xl"
-        >
-          Featured Projects
-        </motion.h2>
-
-        <SectionSearch
-          input={input}
-          label="Search projects"
-          hint="Name or technology"
-          value={query}
-          onChange={setQuery}
-        />
-      </div>
+      <motion.h2
+        id="projects-heading"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.2 }}
+        className="mb-4 text-4xl font-bold text-pearl md:text-5xl"
+      >
+        Featured Projects
+      </motion.h2>
 
       <p className="project-summary mb-6 max-w-2xl text-sm leading-relaxed text-silver md:text-base" role="status">
         {searching && !loading && !error ? (
@@ -106,11 +96,10 @@ const Projects = ({
         )}
       </p>
 
-      {/* Domain filter */}
       <div
         role="group"
-        aria-label="Filter projects by domain"
-        className="project-filters mb-3 flex flex-wrap gap-2 sm:gap-3"
+        aria-label="Filter projects"
+        className="project-filters mb-3 flex flex-wrap items-center gap-1 min-[360px]:gap-2 sm:flex-nowrap sm:gap-3"
       >
         {DOMAINS.map((domain) => {
           const isActive =
@@ -125,7 +114,7 @@ const Projects = ({
                 setSelectedDomain(domain === "All" ? null : domain)
               }
               aria-pressed={isActive}
-              className={`min-h-11 rounded-full border px-3 py-2.5 text-sm sm:px-5 font-semibold transition-all duration-300 ${
+              className={`min-h-11 shrink-0 rounded-full border px-1.5 py-2.5 text-sm min-[360px]:px-3 sm:px-5 font-semibold transition-colors duration-300 ${
                 isActive
                   ? "border-accent/60 bg-accent text-obsidian"
                   : "border-silver/15 bg-graphite text-silver hover:border-accent/40 hover:text-pearl"
@@ -135,6 +124,13 @@ const Projects = ({
             </button>
           );
         })}
+        <SectionSearch
+          input={input}
+          label="Search projects"
+          hint="Name or technology"
+          value={query}
+          onChange={setQuery}
+        />
       </div>
 
       <SkeletonHandoff loading={loading} placeholder={<BookshelfSkeleton />}>
