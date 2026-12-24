@@ -26,17 +26,20 @@ function drawTrail(
     const b = points[i + 1];
     ctx.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
   }
-  const inset =
-    Math.abs(head.x - tail.x) < 1 && Math.abs(head.y - tail.y) < 1 ? 1 : 0;
-  const ink = ctx.createLinearGradient(
-    head.x,
-    head.y,
-    tail.x + inset,
-    tail.y + inset,
-  );
-  ink.addColorStop(0, "#f1eee5");
-  ink.addColorStop(1, "#c16c5233");
-  ctx.strokeStyle = ink;
+  // Canvas gradients project onto the line between the endpoints. Keep
+  // both stops opaque so a bend beyond the tail cannot fade out. Soften
+  // the colour change as the endpoints meet or pass one another.
+  const span = Math.hypot(tail.x - head.x, tail.y - head.y);
+  if (span < 1) {
+    ctx.strokeStyle = "#f1eee5";
+  } else {
+    const ink = ctx.createLinearGradient(head.x, head.y, tail.x, tail.y);
+    ink.addColorStop(0, "#f1eee5");
+    const warmth = Math.min(1, span / 96);
+    // Starlight to infrared, with constant alpha.
+    ink.addColorStop(1, `rgb(${241 - 48 * warmth} ${238 - 130 * warmth} ${229 - 147 * warmth})`);
+    ctx.strokeStyle = ink;
+  }
   ctx.lineWidth = 4;
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.shadowBlur = 15 * ctx.getTransform().a;
@@ -57,17 +60,11 @@ export default function CursorEffects({ active }: { active: boolean }) {
     const trail: Point[] = [];
     const sparks: Spark[] = [];
     let frame = 0;
-    let idleFrames = 0;
     let pointerId: number | null = null;
 
     function animate() {
       frame = 0;
       if (!ctx || !canvas) return;
-      // Keep the colour cycle in sync while a stationary halo needs fewer paints.
-      if (idleFrames > 0 && idleFrames++ < 6) {
-        frame = requestAnimationFrame(animate);
-        return;
-      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       let moving = false;
       for (let i = 1; i < trail.length; i++) {
@@ -98,13 +95,11 @@ export default function CursorEffects({ active }: { active: boolean }) {
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      idleFrames = moving || sparks.length ? 0 : 1;
-      if (trail.length || sparks.length) frame = requestAnimationFrame(animate);
+      if (moving || sparks.length) frame = requestAnimationFrame(animate);
     }
 
     const follow = (event: PointerEvent) => {
       if (reduced.matches || !event.isPrimary) return;
-      idleFrames = 0;
       const { clientX: x, clientY: y } = event;
       if (pointerId !== event.pointerId) {
         pointerId = event.pointerId;
@@ -134,7 +129,6 @@ export default function CursorEffects({ active }: { active: boolean }) {
 
     const leave = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return;
-      idleFrames = 0;
       pointerId = null;
       trail.length = 0;
       if (!frame) frame = requestAnimationFrame(animate);
@@ -142,7 +136,6 @@ export default function CursorEffects({ active }: { active: boolean }) {
     const reset = () => {
       cancelAnimationFrame(frame);
       frame = 0;
-      idleFrames = 0;
       pointerId = null;
       trail.length = sparks.length = 0;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
