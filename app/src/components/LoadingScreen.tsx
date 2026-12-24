@@ -2,56 +2,55 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import { signaturePath } from "../signature";
 
-// Guide strokes reveal the original silhouette. Turns are fractions of the
-// distance along each stroke where a pen slows down to change direction.
+// Pen centre lines in the original wordmark's coordinates. The masks control
+// when ink lands, never the finished contour. A gap in the clock lifts the pen.
 const strokes = [
-  {
-    // Capital S
-    d: "M-4 4.7 C-27 15.9 -51.6 37 -51 51 C-50.5 66 15.5 28 16.3 68 C16.6 80 0 92.2 -12.5 97.4 Q-28 103 -47.6 98.8",
-    clip: "url(#initial-s)",
-    width: 18,
-    start: 0,
-    end: 860,
-    turns: [0, 0.3, 0.65, 1],
-  },
-  {
-    // Keep the o open until the return stroke crosses it.
-    d: "M41 55 C31 60 23.5 68 24 77 C24.7 99 55 94.5 60.3 75 C64.8 59 55.7 49.6 42.5 55",
-    clip: "url(#o-loop)",
-    width: 17,
-    start: 970,
-    end: 1400,
-    turns: [0, 0.5, 1],
-  },
-  {
-    // Continue directly from the o through the h and a.
-    d: "M42.5 55 C36.2 58.5 43 75 61 73.4 C80 71.7 84.7 34 82 5.3 C84.8 35 79.6 63 77.2 83 C78.5 62 84 49 96 49 C110 49 100 78.5 111.5 77 C118.5 76 124 50 140.8 43.8 C145.3 62.5 146 81.8 131.8 82.1 C114.1 82.6 117.2 53.8 140.8 43.8 C142.7 52.5 141.5 70.6 148.5 71.6 C157 73.2 166.7 64 167.2 53.5",
-    clip: "url(#before-m)",
-    width: 16.8,
-    start: 1400,
-    end: 3090,
-    turns: [0, 0.234, 0.4, 0.493, 0.568, 0.664, 0.76, 0.874, 1],
-  },
-  {
-    // Final m and exit stroke
-    d: "M153.7 39.6 C171 41.5 172.2 53.9 173 71.2 C172.7 54 170.7 44 181.5 31.3 C199 14 201.7 40 203 63.4 C202.2 47.2 197.8 23.1 215.2 21.6 C230 20.4 218.5 80.2 237.4 49.8",
-    width: 18,
-    start: 3170,
-    end: 4000,
-    turns: [0, 0.174, 0.38, 0.571, 0.774, 0.93, 1],
-  },
+  // S: slow into the tight left turn, then sweep back across the baseline.
+  { start: 0, end: 288, speed: [0.35, 0.38], d: "M-3 4.4 C-21 12 -51.6 34 -51 51.6 Q-51 55 -48 55", clip: "s" },
+  { start: 288, end: 572, speed: [0.38, 0.86], d: "M-48 55 C-28 55 15 34 16.5 68", clip: "s" },
+  { start: 572, end: 810, speed: [0.86, 1.18], d: "M16.5 68 C17 81 -15 109 -48 99", clip: "s" },
+
+  // o: close counterclockwise, curl inside and exit towards the h.
+  { start: 976, end: 1210, speed: [0.45, 1], d: "M47 53.3 C39 56 23 64 24.2 77 C25 88 33 92 43 91", clip: "o" },
+  { start: 1210, end: 1410, speed: [1, 0.55], d: "M43 91 C64 88 68 55 48 53.6 Q45 53.6 42 56", clip: "o" },
+  { start: 1410, end: 1580, speed: [0.55, 0.55], d: "M42 56 C37 65 49 73 63 73 C70 71 76 63 80 49", clip: "exit", width: 19 },
+
+  // Lift to the top of the ascender, pull down and double back up the stem.
+  { start: 1680, end: 1900, speed: [0.7, 0.06], d: "M81.6 4 C85 37 80 58 76.8 83", clip: "stem" },
+  { start: 1900, end: 2100, speed: [0.06, 0.85], d: "M76.8 83 C79 61 83 48 96 48.6 Q101 49 103 55" },
+  { start: 2100, end: 2250, speed: [0.85, 0.85], d: "M103 55 C106 65 104 78 111 77 Q115 77 118 73", clip: "rise" },
+
+  // a: climb, reverse over the entry, round the bowl and pull down again.
+  { start: 2250, end: 2390, speed: [0.85, 0.08], d: "M118 73 Q134 48 141 43.5", clip: "rise" },
+  { start: 2390, end: 2580, speed: [0.08, 0.95], d: "M141 43.5 C133 46 117 61 120.5 74 Q122 83 132 82", clip: "bowl" },
+  { start: 2580, end: 2720, speed: [0.95, 0.08], d: "M132 82 Q146 79 141 43.5", clip: "bowl" },
+  { start: 2720, end: 2930, speed: [0.08, 0.65], d: "M141 43.5 C145 54 139 74 151 72 Q165 71 167 57", clip: "join" },
+
+  // m: pick up at the hook, retrace each downstroke, flick up at the exit.
+  { start: 3000, end: 3160, speed: [0.55, 0.08], d: "M154 39.5 C170 44 172 51 173 71" },
+  { start: 3160, end: 3330, speed: [0.08, 0.85], d: "M173 71 C172 54 168 47 181 32 Q188 23 195 28" },
+  { start: 3330, end: 3450, speed: [0.85, 0.08], d: "M195 28 C203 31 200 51 203.5 64" },
+  { start: 3450, end: 3620, speed: [0.08, 0.7], d: "M203.5 64 C202 45 198 22 215 21.7" },
+  { start: 3620, end: 3830, speed: [0.7, 1.22], d: "M215 21.7 C229 21 220 83 238 49.4" },
 ];
 
-const finishDuration = 2000;
-const glow = (radius: number, alpha: number) =>
-  `drop-shadow(0 0 ${radius}px oklch(var(--periwinkle) / ${alpha}))`;
+// Fence off the next stroke at crossings. Adjacent masks overlap a little
+// inside the ink so antialiasing cannot leave seams between strokes.
+const boundaries = {
+  s: "M-65 -10H22V58Q27 68 19 81V115H-65Z",
+  o: "M16 41H60Q78 65 60 99H16V81Q24 69 17 58Z M31 76C32 68 44 58 51 60C60 63 55 85 39 85Q31 85 31 76Z",
+  exit: "M32 44H85L82 64L69 83H32Z",
+  stem: "M65 -8H94V39L85 63V95H65Z",
+  rise: "M94 36H149L146 49L124 71L116 84H94Z",
+  bowl: "M111 34H149V88H111Z",
+  join: "M130 36H147L153 46L172 49V82H130Z",
+};
 
-function penProgress(time: number, turns: number[]) {
-  const i = turns.findIndex((turn) => turn > time);
-  if (i < 1) return time;
-  const span = turns[i] - turns[i - 1];
-  const phase = ((time - turns[i - 1]) / span) * 2 * Math.PI;
-  return time - (0.58 * Math.sin(phase) * span) / (2 * Math.PI);
+function penProgress(t: number, index: number) {
+  // Cubic Hermite timing. Keep momentum through smooth joins, brake at
+  // reversals, and accelerate off the paper on the two finishing flicks.
+  const [entry, exit] = strokes[index].speed;
+  return t + t * (1 - t) * ((1 - t) * (entry - 1) + t * (1 - exit));
 }
 
 const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void }) => {
@@ -62,14 +61,14 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
   const reduced = useReducedMotion();
 
   useEffect(() => {
+    const intro = wrapper.current;
+    const outline = ink.current;
+    const tip = nib.current;
+    if (!guides.current || !intro || !outline || !tip) return;
+
     const skip = (event: KeyboardEvent) => {
       if (event.key === "Escape") onLoadingComplete();
     };
-    const outline = ink.current;
-    const signature = outline?.parentElement;
-    const tip = nib.current;
-    if (!guides.current || !outline || !signature || !tip) return;
-
     document.addEventListener("keydown", skip);
     const content = document.getElementById("portfolio");
     if (content) content.inert = true;
@@ -78,11 +77,13 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
     let frame = 0;
     let startTime: number | undefined;
     let current = 0;
-    let fade: Animation | undefined;
-    let pulse: Animation | undefined;
-    let timer: number;
 
-    // One clock drives both the mask and the light, including the pen lifts.
+    const finish = () => {
+      tip.style.opacity = "0";
+      outline.removeAttribute("mask");
+      intro.classList.add("signed");
+    };
+
     const draw = (now: number) => {
       startTime ??= now;
       const elapsed = now - startTime;
@@ -91,38 +92,18 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
         paths[current].setAttribute("stroke-dashoffset", "0");
         current++;
       }
+      if (current === strokes.length) return finish();
 
-      if (current === strokes.length) {
-        tip.style.opacity = "0";
-        outline.removeAttribute("mask");
-        // One soft glint near the end of the hold.
-        const resting = glow(3, 0.45);
-        const glint: Keyframe[] = [
-          { offset: 0, filter: resting },
-          { offset: 0.58, filter: resting, easing: "ease-in-out" },
-          { offset: 0.7, filter: glow(8, 0.8), easing: "ease-in-out" },
-          { offset: 0.88, filter: resting },
-        ];
-        pulse = signature.animate(glint, { duration: finishDuration });
-        // The dissolve fits inside the final hold.
-        fade = wrapper.current?.animate(
-          [{ opacity: 1 }, { opacity: 0 }],
-          { delay: finishDuration - 350, duration: 350, fill: "forwards", easing: "ease-in" },
-        );
-        timer = window.setTimeout(onLoadingComplete, finishDuration);
-        return;
-      }
-
-      const { start, end, turns } = strokes[current];
+      const { start, end } = strokes[current];
       if (elapsed < start) {
         tip.style.opacity = "0";
       } else {
         const path = paths[current];
-        const distance = lengths[current] * penProgress((elapsed - start) / (end - start), turns);
+        const distance = lengths[current] * penProgress((elapsed - start) / (end - start), current);
         const point = path.getPointAtLength(distance);
         path.setAttribute("opacity", "1");
-        path.setAttribute("stroke-dashoffset", String(lengths[current] - distance));
-        tip.style.transform = `translate(${point.x}px, ${point.y}px)`;
+        path.setAttribute("stroke-dashoffset", String(lengths[current] + 1 - distance));
+        tip.setAttribute("transform", `translate(${point.x} ${point.y})`);
         const fadeIn = strokes[current - 1]?.end === start ? 1 : (elapsed - start) / 32;
         const fadeOut = strokes[current + 1]?.start === end ? 1 : (end - elapsed) / 32;
         tip.style.opacity = String(Math.min(1, fadeIn, fadeOut));
@@ -131,13 +112,13 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
     };
 
     if (reduced) {
-      outline.removeAttribute("mask");
-      timer = window.setTimeout(onLoadingComplete, 650);
+      finish();
     } else {
       outline.setAttribute("mask", "url(#signature-ink)");
       paths.forEach((path, i) => {
-        path.setAttribute("stroke-dasharray", String(lengths[i]));
-        path.setAttribute("stroke-dashoffset", String(lengths[i]));
+        // Extra gap prevents a second round cap appearing at the far end.
+        path.setAttribute("stroke-dasharray", `${lengths[i] + 1} ${lengths[i] + 2}`);
+        path.setAttribute("stroke-dashoffset", String(lengths[i] + 1));
         path.setAttribute("opacity", "0");
       });
       frame = requestAnimationFrame(draw);
@@ -147,15 +128,16 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       document.removeEventListener("keydown", skip);
       if (content) content.inert = false;
       cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
-      pulse?.cancel();
-      fade?.cancel();
+      intro.classList.remove("signed");
     };
   }, [onLoadingComplete, reduced]);
 
   return (
     <div
       ref={wrapper}
+      onAnimationEnd={(event) => {
+        if (event.animationName === "intro-dissolve") onLoadingComplete();
+      }}
       className="signature-intro fixed inset-0 z-[9999] bg-obsidian flex items-center justify-center overflow-hidden"
     >
       <svg
@@ -166,62 +148,33 @@ const LoadingScreen = ({ onLoadingComplete }: { onLoadingComplete: () => void })
       >
         <defs>
           <radialGradient id="nib-light">
-            <stop stopColor="white" />
-            <stop offset="0.18" stopColor="var(--heading)" stopOpacity="0.96" />
-            <stop offset="0.42" stopColor="var(--secondary)" stopOpacity="0.62" />
+            <stop stopColor="var(--heading)" />
+            <stop offset=".38" stopColor="rgb(var(--infrared))" stopOpacity=".68" />
             <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
           </radialGradient>
-          {/* Separate touching strokes until the pen reaches each join. */}
-          <clipPath id="initial-s">
-            <path d="M-70 -15H35V46H12C29.5 63 27.5 75 10 92H30V120H-70Z" />
-          </clipPath>
-          <clipPath id="o-loop">
-            <path
-              clipRule="evenodd"
-              d="M10 42H60C73 65 67 86 53 100H10Z M31 76C32 69 44 59 51 61C60 63 53 83 39 85C32 85 31 81 31 76Z"
-            />
-          </clipPath>
-          <clipPath id="before-m">
-            <path d="M-70 -15H147.4V41L149 45L160 49Q170 40 176 55L183 80V120H-70Z" />
-          </clipPath>
-          <mask
-            id="signature-ink"
-            ref={guides}
-            maskUnits="userSpaceOnUse"
-            x="-70" y="-15" width="330" height="135"
-          >
-            {strokes.map(({ d, clip, width }, i) => (
-              <path
-                key={i}
-                d={d}
-                fill="none"
-                stroke="white"
-                strokeWidth={width}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity="0"
-                clipPath={clip}
-              />
+          {Object.entries(boundaries).map(([name, d]) => (
+            <clipPath key={name} id={`pen-${name}`}>
+              <path d={d} clipRule="evenodd" />
+            </clipPath>
+          ))}
+          <mask id="signature-ink" ref={guides} maskUnits="userSpaceOnUse"
+            x="-70" y="-15" width="330" height="135">
+            {strokes.map(({ d, clip, width = 16.5 }, i) => (
+              <path key={i} d={d} fill="none" stroke="white" strokeWidth={width}
+                strokeLinecap="round" strokeLinejoin="round" opacity="0"
+                clipPath={clip ? `url(#pen-${clip})` : undefined} />
             ))}
           </mask>
         </defs>
         <g transform="translate(250,120)">
-          <g style={{ filter: glow(3, 0.45) }}>
-            <path
-              ref={ink}
-              mask="url(#signature-ink)"
-              d={signaturePath}
-              fill="var(--accent)"
-              fillRule="evenodd"
-              stroke="var(--accent)"
-              strokeWidth="0.0001"
-              strokeLinejoin="round"
-            />
+          <g style={{ filter: "drop-shadow(0 0 2px rgb(var(--infrared) / .32))" }}>
+            <path ref={ink} mask="url(#signature-ink)" d={signaturePath}
+              fill="var(--accent)" fillRule="evenodd" stroke="var(--accent)"
+              strokeWidth="0.0001" strokeLinejoin="round" />
           </g>
-          <g ref={nib} style={{ opacity: 0, willChange: "transform" }}>
-            <circle r="21" fill="url(#nib-light)" opacity="0.6" />
-            <circle r="11" fill="url(#nib-light)" />
-            <circle r="2.6" fill="white" />
+          <g ref={nib} style={{ opacity: 0 }}>
+            <circle r="10" fill="url(#nib-light)" />
+            <circle r="2" fill="var(--heading)" />
           </g>
         </g>
       </svg>

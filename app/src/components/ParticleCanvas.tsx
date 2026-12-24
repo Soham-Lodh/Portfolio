@@ -1,10 +1,11 @@
+import { starColor } from "../stars";
 import { useEffect, useRef } from "react";
 
 // Keep the original spherical distribution, 75° camera at (0, 1.5, 4) and
 // additive glow. Only time changes per frame. The GPU rotates and lights
 // the static points without a second JS download or per-frame buffer uploads.
 const vertex = `
-attribute vec3 position;
+attribute vec3 position, star;
 attribute vec4 light;
 uniform float time, aspect, scale;
 varying lowp vec3 tint;
@@ -22,8 +23,7 @@ void main() {
   gl_PointSize = clamp(scale / max(depth, 0.1), 1., 72.);
   float twinkle = 0.76 + 0.22 * sin(time * light.z + light.w);
   float flash = pow(max(0., sin(time * 0.7 + light.w)), 64.) * step(0.994, light.x);
-  tint = mix(vec3(0.647,0.651,1.), vec3(0.769,0.71,0.992), step(0.6, light.x))
-         * light.y * (twinkle + flash);
+  tint = star * light.y * (twinkle + flash);
 }`;
 
 const fragment = `
@@ -51,17 +51,20 @@ function createField(gl: WebGLRenderingContext) {
   }
 
   const count = 3600;
-  const stars = new Float32Array(count * 7);
+  const stride = 10;
+  const stars = new Float32Array(count * stride);
   for (let i = 0; i < count; i++) {
     const radius = 4.5 + Math.random() * 5.5;
     const theta = Math.random() * Math.PI * 2;
     const z = Math.random() * 2 - 1;
     const ring = radius * Math.sqrt(1 - z * z);
+    const rgb = parseInt(starColor(i).slice(1), 16);
     stars.set([
       ring * Math.cos(theta), ring * Math.sin(theta), radius * z,
       Math.random(), 0.6 + Math.random() * 0.4,
       0.8 + Math.random() * 1.8, Math.random() * Math.PI * 2,
-    ], i * 7);
+      (rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255,
+    ], i * stride);
   }
   gl.useProgram(program);
   const buffer = gl.createBuffer();
@@ -70,10 +73,11 @@ function createField(gl: WebGLRenderingContext) {
   const bind = (name: string, size: number, offset: number) => {
     const index = gl.getAttribLocation(program, name);
     gl.enableVertexAttribArray(index);
-    gl.vertexAttribPointer(index, size, gl.FLOAT, false, 7 * 4, offset * 4);
+    gl.vertexAttribPointer(index, size, gl.FLOAT, false, stride * 4, offset * 4);
   };
   bind("position", 3, 0);
   bind("light", 4, 3);
+  bind("star", 3, 7);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
   const aspect = gl.getUniformLocation(program, "aspect");
@@ -105,7 +109,7 @@ function paintFallback(el: HTMLCanvasElement) {
   el.dataset.fallback = "";
   el.width = el.height = 1536;
   for (let i = 0; i < 2200; i++) {
-    ctx.fillStyle = Math.random() < 0.6 ? "#a5a6ff" : "#c4b5fd";
+    ctx.fillStyle = starColor(i);
     ctx.globalAlpha = 0.22 + Math.random() * 0.6;
     const size = 0.6 + Math.random() ** 3 * 2;
     ctx.fillRect(Math.random() * el.width, Math.random() * el.height, size, size);
@@ -122,7 +126,7 @@ export default function ParticleCanvas({ active, reduced }: { active: boolean; r
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || reduced) return;
+    if (!el) return;
     const gl = el.getContext("webgl", { antialias: false, depth: false });
     if (!gl) return paintFallback(el);
 
@@ -181,7 +185,7 @@ export default function ParticleCanvas({ active, reduced }: { active: boolean; r
   }, [reduced]);
 
   useEffect(() => {
-    if (active) start.current?.();
+    if (active && !reduced) start.current?.();
   }, [active, reduced]);
 
   return (

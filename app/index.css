@@ -4,24 +4,25 @@
 
 :root {
   color-scheme: dark;
-  /* OKLCH channels shared by CSS and Tailwind's alpha utilities. */
-  --obsidian: 14.2983% .013059 284.629;    /* #09090F */
-  --graphite: 19.6228% .020016 284.405;    /* #14141E */
-  --dark-slate: 23.7508% .026717 284.182;  /* #1D1D2B */
-  --charcoal: 28.7646% .027282 284.556;    /* #292938 */
-  --periwinkle: 75.9413% .126756 282.458;  /* #A5A6FF */
-  --lavender: 81.1162% .101287 293.571;    /* #C4B5FD */
-  --silver: 71.5495% .028828 285.649;      /* #A1A1B5 */
-  --pearl: 96.8286% .005308 286.300;       /* #F4F4F8 */
+  /* sRGB channels are shared with Tailwind's opacity utilities. */
+  --obsidian: 2 2 2;          /* Absolute Black       #020202 */
+  --graphite: 9 10 9;         /* Carbon Shadow        #090A09 */
+  --dark-slate: 17 19 16;     /* Chondrite            #111310 */
+  --charcoal: 38 40 36;       /* Meteorite Iron       #262824 */
+  --silver: 141 145 137;      /* Mineral Ash          #8D9189 */
+  --palladium: 168 174 161;   /* Palladium            #A8AEA1 */
+  --porcelain: 225 223 213;   /* Lunar Porcelain      #E1DFD5 */
+  --pearl: 241 238 229;       /* Unfiltered Starlight #F1EEE5 */
+  --infrared: 193 108 82;     /* Infrared Vermilion   #C16C52 */
 
-  --background: oklch(var(--obsidian));
-  --surface: oklch(var(--graphite));
-  --raised: oklch(var(--dark-slate));
-  --edge: oklch(var(--charcoal) / .9);
-  --accent: oklch(var(--periwinkle));
-  --secondary: oklch(var(--lavender));
-  --body: oklch(var(--silver));
-  --heading: oklch(var(--pearl));
+  --background: rgb(var(--obsidian));
+  --surface: rgb(var(--graphite));
+  --raised: rgb(var(--dark-slate));
+  --edge: rgb(var(--charcoal) / .9);
+  --accent: rgb(var(--porcelain));
+  --secondary: rgb(var(--palladium));
+  --body: rgb(var(--silver));
+  --heading: rgb(var(--pearl));
 }
 
 * {
@@ -63,7 +64,7 @@ body {
 
 ::selection {
   color: var(--heading);
-  background: oklch(var(--periwinkle) / .36);
+  background: rgb(var(--porcelain) / .36);
 }
 
 :focus-visible {
@@ -89,14 +90,14 @@ body {
 
 .social-link:hover, a.liquid-glass:hover {
   background-color: var(--raised);
-  border-color: oklch(var(--periwinkle) / .32);
+  border-color: rgb(var(--porcelain) / .32);
   color: var(--secondary);
 }
 
 .brand-mark {
   width: 96px;
   height: 36px;
-  color: var(--accent);
+  color: rgb(var(--infrared));
   transition: color .25s;
 }
 a:hover .brand-mark { color: var(--secondary); }
@@ -126,8 +127,76 @@ section[id] { scroll-margin-top: 4rem; }
 }
 @keyframes orbit { to { rotate: 1turn; } }
 
+/* The flash and dissolve share the same 500 ms interval after the hold. */
+.signature-intro.signed {
+  animation: intro-dissolve 500ms 500ms linear forwards;
+}
+@keyframes intro-dissolve {
+  0% { opacity: 1; }
+  28% { opacity: .93; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signature-intro.signed .pen-draw {
+    animation: ink-out 500ms 500ms ease-in forwards;
+  }
+  .signature-intro.signed::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background:
+      radial-gradient(ellipse 55% 2% at 50% 49%, var(--heading), transparent),
+      radial-gradient(ellipse 66% 42% at 50% 49%, var(--heading) 18%, rgb(var(--porcelain) / .7) 46%, transparent),
+      radial-gradient(ellipse at 50% 49%, rgb(var(--palladium) / .8), transparent 84%);
+    animation: intro-flash 500ms 500ms ease-out forwards;
+  }
+}
+@keyframes ink-out {
+  0% { opacity: 1; }
+  28%, 100% { opacity: 0; }
+}
+@keyframes intro-flash {
+  0% { opacity: 0; transform: scale(.4); }
+  28% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: .14; transform: scale(2.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signature-intro.signed { animation-duration: 150ms; }
+}
+
+/* A grazing sunrise on the limb of a planet, below the hero controls. */
 .hero {
-  background: radial-gradient(ellipse 55% 62% at 50% 38% in oklch, oklch(var(--periwinkle) / .075), transparent);
+  overflow: hidden;
+  background: radial-gradient(ellipse 52% 16% at 63% 96%, rgb(var(--palladium) / .15), transparent);
+}
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.hero::before {
+  left: -37%;
+  top: 93%;
+  width: 200%;
+  height: 85vw;
+  border-radius: 50%;
+  background: var(--background);
+  box-shadow: 0 -1px 2px rgb(var(--pearl) / .9),
+    0 -3px 6px rgb(var(--porcelain) / .44), 0 -10px 32px rgb(var(--palladium) / .34),
+    inset 0 7px 20px rgb(var(--palladium) / .09);
+  mask-image: linear-gradient(90deg, transparent 16%, black 50%, transparent 78%);
+}
+.hero::after {
+  width: 72%;
+  left: 27%;
+  height: 20%;
+  top: 83%;
+  background:
+    radial-gradient(ellipse 2% 3%, var(--heading), transparent),
+    radial-gradient(ellipse 44% 1%, var(--heading), transparent),
+    radial-gradient(ellipse 14% 10%, rgb(var(--porcelain) / .5), transparent),
+    radial-gradient(ellipse 28% 45%, rgb(var(--infrared) / .26), transparent);
 }
 
 @keyframes hero-in {
@@ -150,15 +219,7 @@ section[id] { scroll-margin-top: 4rem; }
   letter-spacing: -.065em;
 }
 
-.hero-name span { color: var(--accent); }
-@supports (background: linear-gradient(90deg in oklch, red, blue)) {
-  .hero-name span {
-    background: linear-gradient(112deg in oklch, var(--accent) 15%, var(--secondary));
-    background-clip: text;
-    color: transparent;
-  }
-}
-
+.hero-name span { color: var(--secondary); }
 .hero-role {
   margin-bottom: 20px;
   color: var(--heading);
@@ -243,18 +304,18 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   width: 46px;
   overflow: clip;
-  border: 1px solid oklch(var(--silver) / .25);
+  border: 1px solid rgb(var(--silver) / .25);
   border-radius: 999px;
   background: var(--surface);
   color: var(--accent);
 }
 .section-search[data-open="true"] {
   width: min(100%, 340px);
-  border-color: oklch(var(--periwinkle) / .6);
+  border-color: rgb(var(--porcelain) / .6);
 }
 .section-search:hover { border-color: var(--accent); }
 .section-search:focus-within {
-  box-shadow: 0 0 0 3px oklch(var(--periwinkle) / .18);
+  box-shadow: 0 0 0 3px rgb(var(--porcelain) / .18);
 }
 .section-search button {
   display: grid;
@@ -303,7 +364,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 20px;
   border: 1px solid var(--edge);
   text-align: center;
-  background: radial-gradient(ellipse at top, oklch(var(--periwinkle) / .08), transparent 80%), var(--background);
+  background: radial-gradient(ellipse at top, rgb(var(--porcelain) / .08), transparent 80%), var(--background);
 }
 .project-summary { overflow-wrap: anywhere; }
 .project-filters button { min-width: 44px; }
@@ -363,19 +424,19 @@ h1, h2, h3, h4, h5, h6 {
 }
 .handoff > * { grid-area: 1 / 1; min-width: 0; }
 .handoff-placeholder, .handoff-glint { pointer-events: none; }
-.skeleton-bar { background: oklch(var(--silver) / .16); }
+.skeleton-bar { background: rgb(var(--silver) / .16); }
 .handoff-placeholder { position: relative; }
 .handoff-placeholder::after, .handoff-glint {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 12px;
-  background: linear-gradient(90deg, transparent 45%, oklch(var(--periwinkle) / .14) 50%, transparent 55%);
+  background: linear-gradient(90deg, transparent 45%, rgb(var(--porcelain) / .14) 50%, transparent 55%);
   background-size: 250% 100%;
 }
 .handoff-count .handoff-placeholder::after { border-radius: inherit; }
 .handoff-count .handoff-placeholder::after, .handoff-count .handoff-glint {
-  background-image: linear-gradient(90deg, transparent 39%, oklch(var(--lavender) / .45) 50%, transparent 61%);
+  background-image: linear-gradient(90deg, transparent 39%, rgb(var(--palladium) / .45) 50%, transparent 61%);
 }
 @keyframes handoff-sweep {
   from { background-position: 100% 0; mask-position: 100% 0; }
@@ -431,7 +492,7 @@ h1, h2, h3, h4, h5, h6 {
   container-type: inline-size;
   min-width: 0;
   padding: var(--inset);
-  background: radial-gradient(ellipse at top right in oklch, oklch(var(--lavender) / .06), transparent 75%);
+  background: radial-gradient(ellipse at top right in oklch, rgb(var(--porcelain) / .04), transparent 75%);
 }
 
 .skill-grid {
@@ -455,7 +516,7 @@ h1, h2, h3, h4, h5, h6 {
   transition: border-color .25s;
 }
 
-.skill-chip:hover { border-color: oklch(var(--periwinkle) / .35); }
+.skill-chip:hover { border-color: rgb(var(--porcelain) / .35); }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .skill-chip {
@@ -527,7 +588,7 @@ h1, h2, h3, h4, h5, h6 {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%) in oklch, oklch(var(--periwinkle) / .09), transparent 72%);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%) in oklch, rgb(var(--porcelain) / .09), transparent 72%);
   opacity: 0;
   transition: opacity 0.4s ease;
   z-index: 0;
@@ -540,7 +601,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: inherit;
   padding: 1px;
   pointer-events: none;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%) in oklch, oklch(var(--lavender) / .6), transparent 62%);
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%) in oklch, rgb(var(--porcelain) / .6), transparent 62%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -562,7 +623,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (hover: hover) and (pointer: fine) {
   .spotlight-card:hover {
-    border-color: oklch(var(--periwinkle) / .35);
+    border-color: rgb(var(--porcelain) / .35);
     background-color: var(--raised);
   }
 
@@ -588,11 +649,11 @@ h1, h2, h3, h4, h5, h6 {
 .academic {
   min-width: 0;
   overflow-wrap: anywhere;
-  background-image: radial-gradient(ellipse at 50% 40% in oklch, oklch(var(--periwinkle) / .08), transparent 62%);
+  background-image: radial-gradient(ellipse at 50% 40% in oklch, rgb(var(--porcelain) / .08), transparent 62%);
 }
 
 .academic svg {
-  filter: drop-shadow(0 0 6px oklch(var(--lavender) / .18));
+  filter: drop-shadow(0 0 6px rgb(var(--palladium) / .18));
 }
 
 @keyframes reveal-academic {
@@ -625,7 +686,7 @@ h1, h2, h3, h4, h5, h6 {
   --inset: 20px;
   --radius: calc(var(--inset) + 8px);
   border-radius: var(--radius);
-  background-image: linear-gradient(145deg in oklch, oklch(var(--periwinkle) / .045), transparent 54%);
+  background-image: linear-gradient(145deg in oklch, rgb(var(--porcelain) / .045), transparent 54%);
 }
 
 @media (min-width: 640px) {
@@ -639,7 +700,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .timeline-fill {
   background-color: var(--accent);
-  background-image: linear-gradient(to bottom in oklch, var(--accent), var(--secondary), oklch(var(--lavender) / .12));
+  background-image: linear-gradient(to bottom in oklch, var(--accent), rgb(var(--palladium)), rgb(var(--palladium) / .12));
 }
 
 .card-meta {
@@ -656,7 +717,7 @@ h1, h2, h3, h4, h5, h6 {
 .card-separator {
   flex: 1 0 16px;
   height: 1px;
-  background: linear-gradient(90deg in oklch, oklch(var(--periwinkle) / .45), oklch(var(--lavender) / .08));
+  background: linear-gradient(90deg in oklch, rgb(var(--porcelain) / .45), rgb(var(--palladium) / .08));
   transform-origin: left;
 }
 
@@ -700,8 +761,8 @@ h1, h2, h3, h4, h5, h6 {
 .card-details {
   padding-inline: 18px;
   color: var(--accent);
-  border: 1px solid oklch(var(--periwinkle) / .28);
-  background: oklch(var(--periwinkle) / .08);
+  border: 1px solid rgb(var(--porcelain) / .28);
+  background: rgb(var(--porcelain) / .08);
 }
 
 .certificate-card .card-meta { color: var(--secondary); }
@@ -722,7 +783,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .portfolio-card:focus-within {
-  border-color: oklch(var(--periwinkle) / .8);
+  border-color: rgb(var(--porcelain) / .8);
 }
 
 .portfolio-card :focus-visible {
@@ -796,14 +857,14 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
   background: var(--raised);
   color: var(--heading);
-  border: 1px solid oklch(var(--silver) / .2);
+  border: 1px solid rgb(var(--silver) / .2);
   padding: 12px 16px;
   font-size: 16px;
   transition: border-color .2s;
 }
 
 .contact-field::placeholder { color: var(--body); }
-.contact-field:focus { border-color: oklch(var(--periwinkle) / .75); }
+.contact-field:focus { border-color: rgb(var(--porcelain) / .75); }
 .dialog-close { top: var(--inset); right: var(--inset); }
 @media (max-width: 639px) {
   .project-dialog { border-radius: var(--radius) var(--radius) 0 0; }
@@ -817,7 +878,7 @@ html:has(#email-options[open]) { overflow: hidden; }
   overscroll-behavior: contain;
 }
 #email-options::backdrop {
-  background: oklch(var(--obsidian) / .78);
+  background: rgb(var(--obsidian) / .78);
   backdrop-filter: blur(5px);
 }
 .email-action {
