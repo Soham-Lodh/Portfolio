@@ -13,7 +13,7 @@ await build({
     rollupOptions: { output: { entryFileNames: "render.mjs" } },
   },
 });
-const { render, signaturePath, API_BASE_URL } = await import(
+const { render, signaturePath, starColor, API_BASE_URL } = await import(
   "./" + outDir + "/render.mjs"
 );
 
@@ -114,9 +114,9 @@ if (!dev) {
 }
 
 // Generate every brand surface from the exact loader outline.
-const mark = `<path fill="#a5a6ff" stroke="#a5a6ff" stroke-linejoin="round" stroke-width="2" fill-rule="evenodd" d="${signaturePath}"/>`;
+const mark = `<path fill="#c16c52" stroke="#c16c52" stroke-linejoin="round" stroke-width="2" fill-rule="evenodd" d="${signaturePath}"/>`;
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-72 -112 330 330">
-<rect x="-72" y="-112" width="330" height="330" fill="#09090f" rx="64"/>
+<rect x="-72" y="-112" width="330" height="330" fill="#020202" rx="64"/>
 <g transform="rotate(-12 93 53)">${mark}</g></svg>`;
 const png = (svg, value) =>
   new Resvg(svg, { fitTo: { mode: "width", value } }).render().asPng();
@@ -138,10 +138,10 @@ if (!dev) await writeFile("dist/favicon1.png", png(icon, 192));
 const stars = Array.from(
   { length: 380 },
   (_, i) =>
-    `<circle cx="${(i * 113.23) % 1200}" cy="${(i * i * 17.67) % 630}" r="${0.5 + (i % 6) * 0.22}" fill="${i % 2 ? "#a5a6ff" : "#c4b5fd"}" opacity="${0.22 + (i % 7) * 0.08}"/>`,
+    `<circle cx="${(i * 113.23) % 1200}" cy="${(i * i * 17.67) % 630}" r="${0.5 + (i % 6) * 0.22}" fill="${starColor(i)}" opacity="${0.22 + (i % 7) * 0.08}"/>`,
 ).join("");
 const preview = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-<defs><radialGradient id="sky"><stop stop-color="#242444"/><stop offset="1" stop-color="#09090f"/></radialGradient>
+<defs><radialGradient id="sky"><stop stop-color="#111310"/><stop offset="1" stop-color="#020202"/></radialGradient>
 <filter id="glow" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
 <rect width="1200" height="630" fill="url(#sky)"/>${stars}
 <g transform="translate(600 315) scale(2.45) translate(-93 -53)"><g opacity=".55" filter="url(#glow)">${mark}</g>${mark}</g></svg>`;

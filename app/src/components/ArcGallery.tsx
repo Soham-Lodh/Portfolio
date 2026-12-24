@@ -152,7 +152,7 @@ export function ArcGallery({
   contain = false,
   autoAdvance = 0,
   topInset = 0,
-  accent = "#9db4ff",
+  accent = "#e1dfd5",
   ink = "rgba(255,255,255,0.7)",
   titleWeight = 500,
   captionWeight = 400,

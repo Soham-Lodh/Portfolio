@@ -65,7 +65,7 @@ export default function EmailOptions() {
       </p>
       <div className="grid gap-2">
         <a href={gmail} target="_blank" rel="noopener noreferrer"
-          className="email-action bg-accent text-obsidian hover:bg-lavender">
+          className="email-action bg-accent text-obsidian hover:bg-pearl">
           <SiGmail size={18} aria-hidden="true" />
           Open Gmail
           <ArrowUpRight size={18} className="ml-auto" aria-hidden="true" />

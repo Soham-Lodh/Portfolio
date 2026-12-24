@@ -127,6 +127,38 @@ try {
   await page.close();
   console.log("Passed cold load, handoff and gallery search");
 
+  const intro = await load({ viewport: { width: 1280, height: 800 } });
+  const signature = intro.page.locator(".signature-intro");
+  await intro.page.addStyleTag({ content:
+    ".signature-intro.signed, .signed .pen-draw, .signature-intro.signed::after { animation-play-state: paused !important }"
+  });
+  await intro.page.waitForSelector(".signature-intro.signed");
+  const finish = await signature.evaluate(el => {
+    const animations = el.getAnimations({ subtree: true });
+    const timings = animations.filter(a => a.animationName.startsWith("intro-")).map(a => {
+      const { delay, duration } = a.effect.getTiming();
+      return [a.animationName, delay, duration];
+    });
+    for (const a of animations) a.currentTime = 499;
+    const hold = [getComputedStyle(el).opacity, getComputedStyle(el, "::after").opacity];
+    for (const a of animations) a.currentTime = 750;
+    const overlap = [getComputedStyle(el).opacity, getComputedStyle(el, "::after").opacity];
+    const ink = getComputedStyle(el.querySelector(".pen-draw")).opacity;
+    return { timings, hold, overlap, ink };
+  });
+  assert.deepEqual(finish.timings.sort(), [["intro-dissolve", 500, 500], ["intro-flash", 500, 500]]);
+  assert.deepEqual(finish.hold, ["1", "0"]);
+  assert.equal(finish.ink, "0");
+  assert(finish.overlap.every(value => Number(value) > 0 && Number(value) < 1));
+  await signature.evaluate(el => el.getAnimations({ subtree: true }).forEach(a => a.play()));
+  await signature.waitFor({ state: "detached" });
+  assert(await intro.page.locator("#portfolio").evaluate(el => !el.inert));
+  const plates = await intro.page.locator(".book-cover [data-plate]").evaluateAll(nodes =>
+    nodes.map(n => n.dataset.plate));
+  assert.equal(new Set(plates).size, Math.min(10, projects.length));
+  await intro.page.close();
+  console.log("Passed signature hold, overlapping flash and dissolve, and distinct project covers");
+
   const warm = await load({ reducedMotion: "reduce", hasTouch: true });
   await warm.page.waitForSelector(".signature-intro", { state: "detached" });
   for (const [width, height] of [[320,568], [390,844], [844,390], [768,1024], [1024,768], [1440,900], [1920,1080]]) {

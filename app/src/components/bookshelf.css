@@ -3,7 +3,7 @@
   isolation: isolate;
   background: radial-gradient(
     ellipse at 50% 78% in oklch,
-    oklch(var(--periwinkle) / 0.14),
+    rgb(var(--porcelain) / 0.14),
     transparent 70%
   );
 }
@@ -65,10 +65,10 @@
   position: absolute;
   inset: auto 0 25px;
   height: 14px;
-  border-top: 1px solid oklch(var(--lavender) / 0.32);
+  border-top: 1px solid rgb(var(--palladium) / 0.32);
   border-radius: 2px;
   background: linear-gradient(in oklch, var(--raised), var(--surface));
-  box-shadow: 0 14px 22px oklch(var(--obsidian) / 0.9);
+  box-shadow: 0 14px 22px rgb(var(--obsidian) / 0.9);
 }
 .shelf-skeleton-cover,
 .shelf-skeleton-spine {
@@ -81,7 +81,7 @@
   border-radius: 3px 8px 8px 3px;
   background-image: linear-gradient(
     115deg in oklch,
-    oklch(var(--periwinkle) / 0.08),
+    rgb(var(--porcelain) / 0.08),
     transparent 62%
   );
 }
@@ -109,7 +109,7 @@
   display: flex;
   justify-content: space-between;
   padding-bottom: 10px;
-  border-bottom: 1px solid oklch(var(--silver) / 0.14);
+  border-bottom: 1px solid rgb(var(--silver) / 0.14);
 }
 .shelf-skeleton-engraving {
   flex: 1 1 90px;
@@ -214,7 +214,7 @@
   width: calc(100% + 44px);
   min-height: 24px;
   margin: 8px -18px 6px -26px;
-  opacity: 0.72;
+  opacity: 0.95;
 }
 .book-title,
 .book-summary {
@@ -277,7 +277,7 @@
   transition: background-color 0.2s;
 }
 .book-actions button:hover {
-  background: var(--secondary);
+  background: var(--accent);
 }
 .book-actions :focus-visible {
   outline-color: currentColor;
@@ -292,7 +292,7 @@
 .reader-backdrop {
   position: absolute;
   inset: 0;
-  background: oklch(var(--obsidian) / 0.82);
+  background: rgb(var(--obsidian) / 0.82);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
@@ -313,7 +313,7 @@
 }
 .reader-close:hover {
   color: var(--accent);
-  border-color: oklch(var(--periwinkle) / 0.45);
+  border-color: rgb(var(--porcelain) / 0.45);
 }
 .reader-close:focus-visible {
   outline: 2px solid var(--heading);
@@ -340,16 +340,16 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border: 1px solid color-mix(in oklch, var(--lavender) 18%, transparent);
+  border: 1px solid color-mix(in oklch, var(--secondary) 18%, transparent);
   background: linear-gradient(
     100deg,
-    oklch(0.16 0.02 275),
-    oklch(0.19 0.022 278) 52%,
-    oklch(0.15 0.02 275)
+    var(--surface),
+    var(--raised) 52%,
+    var(--surface)
   );
   color: var(--heading);
   box-shadow:
-    0 30px 70px oklch(var(--obsidian) / 0.65),
+    0 30px 70px rgb(var(--obsidian) / 0.65),
     inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 .reader-page-right {
@@ -414,7 +414,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid color-mix(in oklch, var(--lavender) 22%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--secondary) 22%, transparent);
   font: 600 11px/1.2 monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -457,7 +457,7 @@
 }
 .reader-chips li {
   padding: 5px 10px;
-  border: 1px solid color-mix(in oklch, var(--lavender) 20%, transparent);
+  border: 1px solid color-mix(in oklch, var(--secondary) 20%, transparent);
   border-radius: 6px;
   background: color-mix(in oklch, var(--raised) 70%, transparent);
   font-size: 12px;
@@ -477,7 +477,7 @@
   min-height: 42px;
   padding: 0 18px;
   border-radius: 8px;
-  border: 1px solid color-mix(in oklch, var(--lavender) 22%, transparent);
+  border: 1px solid color-mix(in oklch, var(--secondary) 22%, transparent);
   background: var(--raised);
   color: var(--heading);
   font-size: 13px;
@@ -485,7 +485,7 @@
   transition: border-color 0.2s, background-color 0.2s;
 }
 .reader-link:hover {
-  border-color: oklch(var(--periwinkle) / 0.45);
+  border-color: rgb(var(--porcelain) / 0.45);
 }
 .reader-link-primary {
   border-color: transparent;
@@ -533,26 +533,26 @@
     radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.045), transparent 55%),
     linear-gradient(
       100deg,
-      oklch(0.165 0.02 275),
-      oklch(0.195 0.022 278) 52%,
-      oklch(0.155 0.02 275)
+      var(--surface),
+      var(--raised) 52%,
+      var(--surface)
     );
 }
 .reader-page-right {
   transform: translateZ(-2px);
   box-shadow:
-    3px 3px 0 -1px oklch(0.26 0.025 278),
-    6px 6px 0 -2px oklch(0.22 0.022 276),
-    9px 9px 0 -3px oklch(0.18 0.02 275),
-    0 34px 80px oklch(var(--obsidian) / 0.7),
+    3px 3px 0 -1px rgb(var(--charcoal)),
+    6px 6px 0 -2px var(--raised),
+    9px 9px 0 -3px var(--surface),
+    0 34px 80px rgb(var(--obsidian) / 0.7),
     inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 .reader-cover .book-cover {
   box-shadow:
-    3px 3px 0 -1px oklch(0.32 0.03 278),
-    6px 6px 0 -2px oklch(0.26 0.025 276),
-    9px 9px 0 -3px oklch(0.2 0.02 275),
-    0 34px 80px oklch(var(--obsidian) / 0.7),
+    3px 3px 0 -1px rgb(var(--charcoal)),
+    6px 6px 0 -2px rgb(var(--charcoal)),
+    9px 9px 0 -3px var(--raised),
+    0 34px 80px rgb(var(--obsidian) / 0.7),
     inset 0 1px 1px rgb(255 255 255 / 0.25),
     inset 0 -3px 4px rgb(0 0 0 / 0.22);
 }
@@ -566,7 +566,7 @@
   flex: none;
   background: linear-gradient(
     90deg,
-    color-mix(in oklch, var(--lavender) 34%, transparent),
+    color-mix(in oklch, var(--secondary) 34%, transparent),
     transparent
   );
 }
@@ -585,14 +585,14 @@
   min-height: 52px;
   padding: 10px 16px;
   border-radius: 10px;
-  border: 1px solid color-mix(in oklch, var(--lavender) 22%, transparent);
+  border: 1px solid color-mix(in oklch, var(--secondary) 22%, transparent);
   background: color-mix(in oklch, var(--raised) 82%, transparent);
   color: var(--heading);
   text-decoration: none;
   transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
 }
 .reader-link:hover {
-  border-color: oklch(var(--periwinkle) / 0.45);
+  border-color: rgb(var(--porcelain) / 0.45);
   transform: translateX(2px);
 }
 .reader-link-text {
@@ -626,7 +626,7 @@
   gap: 12px;
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1px solid color-mix(in oklch, var(--lavender) 14%, transparent);
+  border-top: 1px solid color-mix(in oklch, var(--secondary) 14%, transparent);
   font: 500 10px/1.2 monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -705,10 +705,10 @@
 .reader-page-left {
   border-radius: 14px 4px 4px 14px;
   box-shadow:
-    -3px 3px 0 -1px oklch(0.26 0.025 278),
-    -6px 6px 0 -2px oklch(0.22 0.022 276),
-    -9px 9px 0 -3px oklch(0.18 0.02 275),
-    0 34px 80px oklch(var(--obsidian) / 0.7),
+    -3px 3px 0 -1px rgb(var(--charcoal)),
+    -6px 6px 0 -2px var(--raised),
+    -9px 9px 0 -3px var(--surface),
+    0 34px 80px rgb(var(--obsidian) / 0.7),
     inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 .reader-page-left::before {
@@ -742,13 +742,13 @@
     radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.045), transparent 55%),
     linear-gradient(
       100deg,
-      oklch(0.165 0.02 275),
-      oklch(0.195 0.022 278) 52%,
-      oklch(0.155 0.02 275)
+      var(--surface),
+      var(--raised) 52%,
+      var(--surface)
     );
   color: var(--heading);
   box-shadow:
-    0 30px 70px oklch(var(--obsidian) / 0.55),
+    0 30px 70px rgb(var(--obsidian) / 0.55),
     inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 .reader-leaf-front::before,
@@ -770,7 +770,7 @@
 .reader-face-back {
   border-radius: 4px 14px 14px 4px;
   box-shadow:
-    0 30px 70px oklch(var(--obsidian) / 0.65),
+    0 30px 70px rgb(var(--obsidian) / 0.65),
     inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 .reader-face-back::before {
@@ -800,7 +800,7 @@
   border-radius: 999px;
   border: 1px solid var(--edge);
   background: color-mix(in oklch, var(--surface) 92%, transparent);
-  box-shadow: 0 14px 34px oklch(var(--obsidian) / 0.55);
+  box-shadow: 0 14px 34px rgb(var(--obsidian) / 0.55);
   translate: -50% 8px;
   opacity: 0;
   visibility: hidden;

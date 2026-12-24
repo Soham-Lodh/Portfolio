@@ -21,7 +21,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import type { Project } from "../api";
+import { binding, BookPlate, type ShelfProject } from "./BookPlate";
 import type { BookOrigin } from "./ProjectBookReader";
 import { shelfLayout, shelfMetrics } from "./shelf-layout";
 import "./bookshelf.css";
@@ -98,7 +98,7 @@ const FLING = 0.22;
 // Past either end, the row follows the finger at this fraction.
 const RUBBER = 0.3;
 
-type BookshelfBook = Project & {
+type BookshelfBook = ShelfProject & {
   id: string;
   volume: string;
   color: string;
@@ -106,24 +106,12 @@ type BookshelfBook = Project & {
   thickness: number;
 };
 
-const bindings = [
-  ["#414268", "#f4f4f8"],
-  ["#bcb1ef", "#171628"],
-  ["#28283e", "#e5e4ff"],
-  ["#525185", "#f4f4f8"],
-  ["#a5a6ff", "#17172b"],
-  ["#34344e", "#edeaff"],
-  ["#665889", "#faf7ff"],
-  ["#c4b5fd", "#211b30"],
-  ["#36375b", "#e2e1ff"],
-  ["#7779c0", "#09090f"],
-];
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
 type Props = {
-  projects: Project[];
+  projects: ShelfProject[];
   searching?: boolean;
 };
 
@@ -163,7 +151,7 @@ export default function Bookshelf({ projects, searching = false }: Props) {
   const metrics = shelfMetrics(frameWidth, projects.length);
   const { visible, thickness, height, cover } = metrics;
   const books = projects.map((project, i) => {
-    const [color, textColor] = bindings[i % bindings.length];
+    const { paper: color, ink: textColor } = binding(project.plate);
     return {
       ...project,
       id: project._id,
@@ -809,27 +797,6 @@ function Spine({
   );
 }
 
-// A set of fine engraved curves wraps the jacket, with a different phase per volume.
-function Engraving({ volume }: { volume: string }) {
-  const offset = Math.sin(Number(volume) * 1.8) * 34;
-  // All 21 curves share one path element: same drawing, far fewer DOM nodes.
-  const d = Array.from(
-    { length: 21 },
-    (_, i) =>
-      `M-5 ${48 + i * 2} C${76 + offset} ${-80 + i * 5} ${155 - offset} ${155 - i * 6} 305 ${15 + i * 2}`,
-  ).join(" ");
-  return (
-    <svg
-      viewBox="0 0 300 98"
-      preserveAspectRatio="none"
-      className="book-engraving"
-      aria-hidden="true"
-    >
-      <path fill="none" stroke="currentColor" strokeWidth=".8" d={d} />
-    </svg>
-  );
-}
-
 function Cover({
   book,
   text,
@@ -882,7 +849,7 @@ function Cover({
         {book.domain}
         <span>{book.volume}</span>
       </span>
-      <Engraving volume={book.volume} />
+      <BookPlate index={book.plate} />
       <span className="book-title" style={{ fontSize: titleSize }}>
         {book.title}
       </span>

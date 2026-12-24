@@ -50,8 +50,9 @@ const Projects = ({
   const searching = Boolean(query.trim());
   // Older API records can contain repeatedly escaped slashes (e.g. WoE/IV).
   // Keep rendering plain text, including in the reader and the HTML snapshot.
-  const displayProjects = useMemo(() => projects.map(project => ({
+  const displayProjects = useMemo(() => projects.map((project, plate) => ({
     ...project,
+    plate,
     title: project.title.replace(/&(?:amp;)*#x2f;/gi, "/"),
     description: project.description.replace(/&(?:amp;)*#x2f;/gi, "/"),
   })), [projects]);
@@ -139,7 +140,7 @@ const Projects = ({
       <SkeletonHandoff loading={loading} placeholder={<BookshelfSkeleton />}>
         {error ? (
           <div className="flex flex-col items-center gap-3 py-12">
-            <AlertCircle className="text-lavender" aria-hidden="true" />
+            <AlertCircle className="text-palladium" aria-hidden="true" />
             <p role="alert">Could not load projects.</p>
             <button
               type="button"

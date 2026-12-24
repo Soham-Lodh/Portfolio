@@ -134,7 +134,7 @@ const Navbar = () => {
               {link.label}{" "}
               {activeSection === link.href.replace("#", "") && (
                 <motion.div
-                  className="absolute bottom-[-4px] left-0 h-0.5 bg-accent rounded-full"
+                  className="absolute bottom-[-4px] left-0 h-0.5 bg-infrared rounded-full"
                   layoutId="activeLink"
                   transition={{ duration: 0.3 }}
                   style={{ width: "100%" }}
@@ -214,7 +214,7 @@ const Hero = () => {
       <div className="relative z-10 w-full max-w-4xl text-center">
         <div
           style={step(0)}
-          className="hero-in inline-block rounded-full border border-lavender/20 bg-graphite/90 px-4 py-2 text-xs font-medium tracking-wide text-lavender sm:text-sm"
+          className="hero-in inline-block rounded-full border border-palladium/20 bg-graphite/90 px-4 py-2 text-xs font-medium tracking-wide text-palladium sm:text-sm"
         >
           B.Tech CSE (AI &amp; ML) · KIIT · CGPA 9.31
         </div>
@@ -240,7 +240,7 @@ const Hero = () => {
         >
           <a
             href="#projects"
-            className="bg-accent text-obsidian hover:bg-lavender"
+            className="bg-accent text-obsidian hover:bg-pearl"
           >
             View Projects
           </a>
@@ -308,7 +308,7 @@ const About = ({ liveProjects }: { liveProjects: number | null }) => {
             className="text-4xl md:text-5xl font-bold text-pearl mb-8"
           >
             Who I{" "}
-            <span className="text-lavender font-playfair italic">Am</span>
+            <span className="text-palladium font-playfair italic">Am</span>
           </motion.h2>
 
           <motion.p
@@ -578,8 +578,8 @@ const Contact = () => {
               whileTap={{ scale: 0.99 }}
               className={`w-full py-3 font-semibold text-lg transition-colors flex items-center justify-center gap-2 ${
                 status === "success"
-                  ? "bg-lavender text-obsidian"
-                  : "bg-accent text-obsidian hover:bg-lavender"
+                  ? "bg-palladium text-obsidian"
+                  : "bg-accent text-obsidian hover:bg-pearl"
               }`}
             >
               {loading ? (

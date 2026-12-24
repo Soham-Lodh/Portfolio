@@ -81,7 +81,7 @@ const TimelineDot = ({ trackRef }: { trackRef: RefObject<HTMLDivElement | null> 
       style={{
         transform: "translate(-50%, 0)",
         boxShadow:
-          "0 0 0 4px oklch(var(--periwinkle) / .15), 0 0 18px oklch(var(--lavender) / .5)",
+          "0 0 0 4px rgb(var(--porcelain) / .15), 0 0 18px rgb(var(--palladium) / .5)",
       }}
     />
   );

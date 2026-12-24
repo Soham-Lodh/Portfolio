@@ -3,14 +3,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        obsidian: 'oklch(var(--obsidian) / <alpha-value>)',
-        graphite: 'oklch(var(--graphite) / <alpha-value>)',
-        elevated: 'oklch(var(--dark-slate) / <alpha-value>)',
-        charcoal: 'oklch(var(--charcoal) / <alpha-value>)',
-        accent: 'oklch(var(--periwinkle) / <alpha-value>)',
-        lavender: 'oklch(var(--lavender) / <alpha-value>)',
-        silver: 'oklch(var(--silver) / <alpha-value>)',
-        pearl: 'oklch(var(--pearl) / <alpha-value>)',
+        obsidian: 'rgb(var(--obsidian) / <alpha-value>)',
+        graphite: 'rgb(var(--graphite) / <alpha-value>)',
+        elevated: 'rgb(var(--dark-slate) / <alpha-value>)',
+        charcoal: 'rgb(var(--charcoal) / <alpha-value>)',
+        accent: 'rgb(var(--porcelain) / <alpha-value>)',
+        infrared: 'rgb(var(--infrared) / <alpha-value>)',
+        palladium: 'rgb(var(--palladium) / <alpha-value>)',
+        silver: 'rgb(var(--silver) / <alpha-value>)',
+        pearl: 'rgb(var(--pearl) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['Space Grotesk Variable', 'sans-serif'],

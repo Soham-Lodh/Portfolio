@@ -47,8 +47,8 @@ export default function Certifications() {
         parallax={0}
         contain
         autoAdvance={5000}
-        accent="#a5a6ff"
-        ink="rgba(244, 244, 248, 0.78)"
+        accent="#e1dfd5"
+        ink="rgba(241, 238, 229, 0.78)"
       />
       {!matches.length && (
         <div className="mx-auto max-w-7xl px-4 md:px-8">

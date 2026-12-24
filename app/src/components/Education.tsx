@@ -51,7 +51,7 @@ const ScoreRing = ({
           cy="34"
           r={RING_RADIUS}
           fill="none"
-          stroke="oklch(var(--silver) / .16)"
+          stroke="rgb(var(--silver) / .16)"
           strokeWidth="2"
         />
         <motion.circle

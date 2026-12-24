@@ -4,20 +4,17 @@ type Point = { x: number; y: number; vx: number; vy: number };
 type Spark = Point & { life: number; radius: number; color: string };
 
 const point = (x: number, y: number): Point => ({ x, y, vx: 0, vy: 0 });
-const color = (hue: number, lightness: number) =>
-  `hsl(${hue} 100% ${lightness}%)`;
+const sparkColors = ["#f1eee5", "#e1dfd5", "#c16c52", "#a8aea1"];
 
-// Match the spring response, gradient and press burst seen on anupams.in.
 // The first point always sits on the native pointer. Only the tail has inertia.
 function drawTrail(
   ctx: CanvasRenderingContext2D,
   points: Point[],
-  hue: number,
 ) {
   const head = points[0];
   const tail = points[points.length - 1];
   const halo = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, 100);
-  halo.addColorStop(0, `hsl(${hue} 100% 60% / 15%)`);
+  halo.addColorStop(0, "#a8aea11f");
   halo.addColorStop(1, "transparent");
   ctx.fillStyle = halo;
   ctx.fillRect(head.x - 100, head.y - 100, 200, 200);
@@ -37,13 +34,13 @@ function drawTrail(
     tail.x + inset,
     tail.y + inset,
   );
-  ink.addColorStop(0, color(hue, 60));
-  ink.addColorStop(1, color(hue + 60, 40));
+  ink.addColorStop(0, "#f1eee5");
+  ink.addColorStop(1, "#c16c5233");
   ctx.strokeStyle = ink;
   ctx.lineWidth = 4;
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.shadowBlur = 15 * ctx.getTransform().a;
-  ctx.shadowColor = color(hue, 50);
+  ctx.shadowColor = "#e1dfd5";
   ctx.stroke();
   ctx.shadowBlur = 0;
 }
@@ -60,14 +57,12 @@ export default function CursorEffects({ active }: { active: boolean }) {
     const trail: Point[] = [];
     const sparks: Spark[] = [];
     let frame = 0;
-    let hue = 200;
     let idleFrames = 0;
     let pointerId: number | null = null;
 
     function animate() {
       frame = 0;
       if (!ctx || !canvas) return;
-      hue = (hue + 0.5) % 360;
       // Keep the colour cycle in sync while a stationary halo needs fewer paints.
       if (idleFrames > 0 && idleFrames++ < 6) {
         frame = requestAnimationFrame(animate);
@@ -84,7 +79,7 @@ export default function CursorEffects({ active }: { active: boolean }) {
         p.y += p.vy;
         moving ||= Math.abs(p.vx) + Math.abs(p.vy) > 0.01;
       }
-      if (trail.length) drawTrail(ctx, trail, hue);
+      if (trail.length) drawTrail(ctx, trail);
 
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
@@ -131,7 +126,7 @@ export default function CursorEffects({ active }: { active: boolean }) {
           vx: (Math.random() - 0.5) * 15,
           vy: (Math.random() - 0.5) * 15,
           life: 1,
-          color: color(hue + Math.random() * 50, 60),
+          color: sparkColors[Math.floor(Math.random() * sparkColors.length)],
           radius: 1 + Math.random() * 3,
         });
       }

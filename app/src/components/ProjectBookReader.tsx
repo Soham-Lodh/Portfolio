@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ExternalLink, Github, X } from "lucide-react";
+import { BookPlate, type ShelfProject } from "./BookPlate";
 import type { Project } from "../api";
 
 export type BookOrigin = {
@@ -11,7 +12,7 @@ export type BookOrigin = {
 };
 
 type Props = {
-  project: Project;
+  project: ShelfProject;
   volume: string;
   color: string;
   textColor: string;
@@ -69,26 +70,6 @@ function summaryOf(text: string, width: number) {
       .slice(0, limit)
       .replace(/\s+\S*$/, "")
       .replace(/[,;:.]+$/, "") + "…"
-  );
-}
-
-// The same fine engraved curves that wrap the jacket on the shelf.
-function Engraving({ volume }: { volume: string }) {
-  const offset = Math.sin(Number(volume) * 1.8) * 34;
-  const d = Array.from(
-    { length: 21 },
-    (_, i) =>
-      `M-5 ${48 + i * 2} C${76 + offset} ${-80 + i * 5} ${155 - offset} ${155 - i * 6} 305 ${15 + i * 2}`,
-  ).join(" ");
-  return (
-    <svg
-      viewBox="0 0 300 98"
-      preserveAspectRatio="none"
-      className="book-engraving"
-      aria-hidden="true"
-    >
-      <path fill="none" stroke="currentColor" strokeWidth=".8" d={d} />
-    </svg>
   );
 }
 
@@ -885,7 +866,7 @@ export default function ProjectBookReader({
                   {project.domain}
                   <span>{volume}</span>
                 </span>
-                <Engraving volume={volume} />
+                <BookPlate index={project.plate} />
                 <span
                   className="book-title"
                   style={{ fontSize: titleSize * 1.15 }}
