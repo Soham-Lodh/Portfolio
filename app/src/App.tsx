@@ -210,7 +210,7 @@ const Hero = () => {
   const step = (order: number) => ({ "--d": order }) as React.CSSProperties;
 
   return (
-    <section className="hero relative flex min-h-dvh w-full items-center justify-center px-5 pb-12 pt-24">
+    <section className="relative flex min-h-dvh w-full items-center justify-center px-5 pb-12 pt-24">
       <div className="relative z-10 w-full max-w-4xl text-center">
         <div
           style={step(0)}

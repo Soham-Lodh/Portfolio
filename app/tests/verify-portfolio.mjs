@@ -132,7 +132,29 @@ try {
   await intro.page.addStyleTag({ content:
     ".signature-intro.signed, .signed .pen-draw, .signature-intro.signed::after { animation-play-state: paused !important }"
   });
-  await intro.page.waitForSelector(".signature-intro.signed");
+  // Sampling frame rates vary, so also verify every join geometrically.
+  const continuous = await signature.evaluate(async el => {
+    const paths = Array.from(el.querySelectorAll("#signature-ink path"));
+    const joined = paths.slice(1).every((path, i) => {
+      const a = paths[i].getPointAtLength(paths[i].getTotalLength());
+      const b = path.getPointAtLength(0);
+      return Math.hypot(a.x - b.x, a.y - b.y) < 0.01;
+    });
+    const nib = el.querySelector("[data-nib]");
+    let drawing = false;
+    let dimmed = false;
+    while (!el.classList.contains("signed")) {
+      const opacity = Number(nib.style.opacity);
+      if (drawing && opacity < 1) dimmed = true;
+      if (opacity === 1) {
+        if (dimmed) return false;
+        drawing = true;
+      }
+      await new Promise(requestAnimationFrame);
+    }
+    return joined && drawing;
+  });
+  assert(continuous, "The pen must stay down from the S to the final flick");
   const finish = await signature.evaluate(el => {
     const animations = el.getAnimations({ subtree: true });
     const timings = animations.filter(a => a.animationName.startsWith("intro-")).map(a => {

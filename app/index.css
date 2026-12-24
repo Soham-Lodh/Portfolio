@@ -165,40 +165,6 @@ section[id] { scroll-margin-top: 4rem; }
   .signature-intro.signed { animation-duration: 150ms; }
 }
 
-/* A grazing sunrise on the limb of a planet, below the hero controls. */
-.hero {
-  overflow: hidden;
-  background: radial-gradient(ellipse 52% 16% at 63% 96%, rgb(var(--palladium) / .15), transparent);
-}
-.hero::before, .hero::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-.hero::before {
-  left: -37%;
-  top: 93%;
-  width: 200%;
-  height: 85vw;
-  border-radius: 50%;
-  background: var(--background);
-  box-shadow: 0 -1px 2px rgb(var(--pearl) / .9),
-    0 -3px 6px rgb(var(--porcelain) / .44), 0 -10px 32px rgb(var(--palladium) / .34),
-    inset 0 7px 20px rgb(var(--palladium) / .09);
-  mask-image: linear-gradient(90deg, transparent 16%, black 50%, transparent 78%);
-}
-.hero::after {
-  width: 72%;
-  left: 27%;
-  height: 20%;
-  top: 83%;
-  background:
-    radial-gradient(ellipse 2% 3%, var(--heading), transparent),
-    radial-gradient(ellipse 44% 1%, var(--heading), transparent),
-    radial-gradient(ellipse 14% 10%, rgb(var(--porcelain) / .5), transparent),
-    radial-gradient(ellipse 28% 45%, rgb(var(--infrared) / .26), transparent);
-}
-
 @keyframes hero-in {
   from { opacity: 0; translate: 0 20px; }
   to { opacity: 1; translate: 0 0; }
