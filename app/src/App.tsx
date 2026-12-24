@@ -6,12 +6,11 @@ import {
   Github,
   Linkedin,
   Mail,
-  Loader2,
-  Check,
 } from "lucide-react";
 import { SiLeetcode } from "react-icons/si";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
+import { ActionLabel, useAction } from "./components/ActionFeedback";
 import EmailOptions, { openEmailOptions } from "./components/EmailOptions";
 import CursorEffects from "./components/CursorEffects";
 import SkillSection from "./components/Skills";
@@ -20,6 +19,7 @@ import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
 import "../index.css";
+import "./components/gleam.css";
 import { signaturePath } from "./signature";
 import SkeletonHandoff from "./components/SkeletonHandoff";
 import ParticleCanvas from "./components/ParticleCanvas";
@@ -148,14 +148,14 @@ const Navbar = () => {
           {" "}
           <a
             href="#contact"
-            className="px-5 py-2 rounded-full text-accent text-sm font-medium border border-accent/35 hover:bg-accent hover:text-obsidian transition-all duration-200"
+            className="gleam px-5 text-sm"
           >
             Connect with Me
           </a>{" "}
         </div>{" "}
         {/* Mobile Button */}{" "}
         <button
-          className="relative z-50 grid h-11 w-11 place-items-center text-pearl lg:hidden"
+          className="gleam gleam-icon z-50 lg:hidden"
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
           onClick={() => setIsOpen(!isOpen)}
@@ -194,7 +194,7 @@ const Navbar = () => {
             <a
               href="#contact"
               onClick={handleNavClick}
-              className="mt-3 bg-accent text-obsidian px-8 py-3 rounded-lg text-lg font-semibold"
+              className="gleam gleam-solid mt-3 px-8 py-3 text-lg"
             >
               Connect with Me
             </a>{" "}
@@ -204,6 +204,42 @@ const Navbar = () => {
     </nav>
   );
 };
+
+function ResumeLink() {
+  const download = useAction();
+  return (
+    <a
+      href="/resume.pdf"
+      download
+      className="gleam sm:min-w-[210px]"
+      data-state={download.state}
+      aria-busy={download.pending}
+      aria-disabled={download.pending}
+      onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const href = event.currentTarget.href;
+        void download.run(async signal => {
+          const response = await fetch(href, { signal });
+          if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) {
+            throw new Error("Resume unavailable");
+          }
+          return response.blob();
+        }, file => {
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(file);
+          link.download = "Soham-Lodh-Resume.pdf";
+          link.click();
+          window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        });
+      }}
+    >
+      <ActionLabel state={download.state} pending="Preparing PDF…" success="Download started" retry="Retry download">
+        <Download size={17} strokeWidth={2.35} aria-hidden="true" /> Download Resume
+      </ActionLabel>
+    </a>
+  );
+}
 
 // Hero Section
 const Hero = () => {
@@ -240,20 +276,14 @@ const Hero = () => {
         >
           <a
             href="#projects"
-            className="bg-accent text-obsidian hover:bg-pearl"
+            className="gleam gleam-solid"
           >
             View Projects
           </a>
-          <a
-            href="/resume.pdf"
-            download
-            className="border border-silver/15 bg-graphite text-pearl hover:bg-elevated"
-          >
-            <Download size={17} strokeWidth={2.35} /> Download Resume
-          </a>
+          <ResumeLink />
           <a
             href="#contact"
-            className="border border-accent/30 text-accent hover:bg-accent/10"
+            className="gleam"
           >
             Contact Me
           </a>
@@ -269,7 +299,7 @@ const Hero = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={link.label}
-                className="social-link liquid-glass"
+                className="gleam gleam-icon"
               >
                 <Icon size={20} aria-hidden="true" />
               </a>
@@ -429,38 +459,22 @@ const Contact = () => {
     email: "",
     message: "",
   });
-  const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const submission = useAction();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
+    if (!submission.pending && submission.state !== "idle") submission.reset();
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setStatus("idle");
-    setErrorMessage("");
-
-    try {
-      await contactAPI.send(formData);
-      setStatus("success");
-      setFormData({ name: "", email: "", message: "" });
-      setTimeout(() => setStatus("idle"), 3000);
-    } catch (error) {
-      setStatus("error");
-      setErrorMessage(
-        error instanceof Error && error.message
-          ? error.message
-          : "Failed to send message",
-      );
-    } finally {
-      setLoading(false);
-    }
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void submission.run(
+      signal => contactAPI.send(formData, signal),
+      () => setFormData({ name: "", email: "", message: "" }),
+    );
   };
 
   return (
@@ -516,7 +530,7 @@ const Contact = () => {
                   transition={{ delay: i * 0.1 }}
                   className="flex min-h-11 items-center gap-4 group"
                 >
-                  <div className="liquid-glass shrink-0 w-9 h-9 rounded-full flex items-center justify-center group-hover:text-accent transition-colors">
+                  <div className="gleam gleam-icon">
                     <Icon
                       size={18}
                       className="text-silver group-hover:text-accent"
@@ -542,9 +556,12 @@ const Contact = () => {
             <input
               type="text"
               name="name"
+              minLength={2}
+              maxLength={100}
               placeholder="Your Name"
               value={formData.name}
               onChange={handleChange}
+              readOnly={submission.pending}
               required
               aria-label="Your name"
               className="contact-field"
@@ -555,47 +572,37 @@ const Contact = () => {
               placeholder="Your Email"
               value={formData.email}
               onChange={handleChange}
+              readOnly={submission.pending}
               required
               aria-label="Your email"
               className="contact-field"
             />
             <textarea
               name="message"
+              minLength={10}
+              maxLength={5000}
               placeholder="Your Message"
               value={formData.message}
               onChange={handleChange}
+              readOnly={submission.pending}
               required
               aria-label="Your message"
               className="contact-field min-h-32 resize-y"
             />
-            {errorMessage && status === "error" && (
-              <p className="text-accent text-sm">{errorMessage}</p>
+            {submission.error && (
+              <p role="alert" className="text-accent text-sm">{submission.error}</p>
             )}
-            <motion.button
+            <button
               type="submit"
-              disabled={loading}
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
-              className={`w-full py-3 font-semibold text-lg transition-colors flex items-center justify-center gap-2 ${
-                status === "success"
-                  ? "bg-palladium text-obsidian"
-                  : "bg-accent text-obsidian hover:bg-pearl"
-              }`}
+              disabled={submission.pending}
+              aria-busy={submission.pending}
+              data-state={submission.state}
+              className="gleam gleam-solid w-full min-h-12 py-3 text-lg"
             >
-              {loading ? (
-                <>
-                  <span className="icon-swap"><Loader2 size={20} strokeWidth={2.4} className="motion-safe:animate-spin" /></span>
-                  Sending...
-                </>
-              ) : status === "success" ? (
-                <>
-                  <span key="sent" className="icon-swap"><Check size={20} strokeWidth={2.5} /></span>
-                  Message Sent!
-                </>
-              ) : (
-                "Send Message"
-              )}
-            </motion.button>
+              <ActionLabel state={submission.state} pending="Sending…" success="Message sent" retry="Try again">
+                Send Message
+              </ActionLabel>
+            </button>
           </form>
         </motion.div>
       </div>
@@ -655,7 +662,7 @@ const Footer = () => {
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
                   aria-label={label}
-                  className="social-link liquid-glass"
+                  className="gleam gleam-icon"
                 >
                   <Icon size={18} aria-hidden="true" />
                 </a>

@@ -134,7 +134,7 @@ function paginate(
   const makeLink = (primary: boolean, strong: string, sub: string) => {
     const a = make(
       "a",
-      primary ? "reader-link reader-link-primary" : "reader-link",
+      primary ? "reader-link gleam gleam-solid" : "reader-link gleam",
     );
     a.tabIndex = -1;
     const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -342,7 +342,7 @@ function BlockView({
                 href={project.liveLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="reader-link reader-link-primary"
+                className="reader-link gleam gleam-solid"
               >
                 <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="reader-link-text">
@@ -356,7 +356,7 @@ function BlockView({
                 href={project.githubLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="reader-link"
+                className="reader-link gleam"
               >
                 <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="reader-link-text">
@@ -654,7 +654,7 @@ export default function ProjectBookReader({
         type="button"
         onClick={requestClose}
         aria-label="Close project details"
-        className="reader-close"
+        className="reader-close gleam gleam-icon"
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -895,6 +895,7 @@ export default function ProjectBookReader({
       {total > 1 && (
         <div className={`reader-nav${navOpen ? " is-open" : ""}`}>
           <button
+            className="gleam"
             type="button"
             onClick={moveBack}
             disabled={atStart || !!turn || closing}
@@ -907,6 +908,7 @@ export default function ProjectBookReader({
               : `${cur + 1} / ${pages.length}`}
           </span>
           <button
+            className="gleam"
             type="button"
             onClick={moveNext}
             disabled={atEnd || !!turn || closing}

@@ -45,8 +45,15 @@ export const projectAPI = {
 };
 
 export const contactAPI = {
-  send: (data: ContactFormData) =>
-    request('/user/contact', { method: 'POST', body: JSON.stringify(data) }),
+  async send(data: ContactFormData, signal?: AbortSignal) {
+    const response = await request<{ success: boolean; message?: string }>('/user/contact', {
+      method: 'POST', body: JSON.stringify(data), signal,
+    });
+    if (!response.data?.success) {
+      throw new Error(response.data?.message || 'Could not confirm delivery. Please try again.');
+    }
+    return response;
+  },
 };
 
 export default request;

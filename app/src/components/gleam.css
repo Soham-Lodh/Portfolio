@@ -1,0 +1,173 @@
+/* Shared by native buttons and links. The mask, sheen and rim follow one
+   angle per control, without per-instance style tags or a JS animation loop. */
+@property --gleam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: true;
+}
+@property --gleam-offset {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@property --gleam-arc {
+  syntax: "<percentage>";
+  initial-value: 5%;
+  inherits: false;
+}
+
+:where(.gleam) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.gleam {
+  --gleam-angle: 0deg;
+  --gleam-arc: 5%;
+  --gleam-offset: 0deg;
+  --fill: var(--surface);
+  --ink: var(--heading);
+  --rim: rgb(var(--silver) / .29);
+  --warm: rgb(var(--infrared));
+  --shine: var(--heading);
+  --wash: rgb(var(--infrared) / .28);
+  --speckle: .32;
+  --sheen: .13;
+  --sweep: 4.8s;
+  --ease: .65s cubic-bezier(.25, 1, .5, 1);
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--ink);
+  background:
+    linear-gradient(var(--fill), var(--fill)) padding-box,
+    conic-gradient(
+      from calc(var(--gleam-angle) - var(--gleam-offset)),
+      transparent, var(--warm) var(--gleam-arc),
+      var(--shine) calc(var(--gleam-arc) * 2),
+      var(--warm) calc(var(--gleam-arc) * 3),
+      transparent calc(var(--gleam-arc) * 4)
+    ) border-box,
+    linear-gradient(var(--rim), var(--rim)) border-box;
+  box-shadow: inset 0 1px 1px rgb(var(--pearl) / .08), inset 0 -2px 5px rgb(0 0 0 / .1);
+  outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gleam-solid, .gleam[aria-pressed="true"] {
+  --fill: var(--accent);
+  --ink: var(--background);
+  --rim: var(--secondary);
+  --wash: rgb(var(--infrared) / .22);
+  --speckle: .16;
+  --sheen: .32;
+  --sweep: 3.6s;
+}
+
+.gleam::before, .gleam::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.gleam::before {
+  inset: 2px;
+  border-radius: inherit;
+  background: radial-gradient(circle, currentColor .55px, transparent .9px) 0 0 / 4px 4px;
+  mask-image: conic-gradient(from calc(var(--gleam-angle) + 40deg), black, transparent 11% 89%, black);
+  opacity: var(--speckle);
+}
+.gleam::after {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 120%;
+  aspect-ratio: 1;
+  background: linear-gradient(-50deg, transparent 34%, var(--shine), transparent 66%);
+  mask-image: radial-gradient(circle at bottom, transparent 42%, black);
+  opacity: var(--sheen);
+}
+
+.gleam-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.gleam-icon, .gleam-field {
+  --warm: var(--body);
+  --shine: var(--secondary);
+  --speckle: .14;
+  --sheen: .06;
+}
+.gleam:where(:focus-visible, .gleam-field:focus-within, :active, [aria-busy="true"]) {
+  --gleam-arc: 18%;
+  --gleam-offset: 95deg;
+  --warm: rgb(var(--infrared));
+  --shine: var(--heading);
+  box-shadow: inset 0 -9px 22px -8px var(--wash), 0 0 16px rgb(var(--infrared) / .12);
+}
+.gleam:focus-visible { outline: 2px solid var(--heading); }
+@media (hover: hover) {
+  .gleam:hover:not(:disabled, [aria-disabled="true"]) {
+    --gleam-arc: 18%;
+    --gleam-offset: 95deg;
+    --warm: rgb(var(--infrared));
+    --shine: var(--heading);
+    box-shadow: inset 0 -9px 22px -8px var(--wash), 0 0 16px rgb(var(--infrared) / .12);
+  }
+}
+.gleam:disabled:not([aria-busy="true"]) {
+  opacity: .42;
+  cursor: not-allowed;
+}
+.gleam[aria-busy="true"] {
+  --sweep: 1.2s;
+  cursor: progress;
+}
+.gleam[data-state="success"] {
+  --fill: var(--secondary);
+  --ink: var(--background);
+  --warm: var(--heading);
+}
+.gleam[data-state="error"] { --rim: rgb(var(--infrared)); }
+
+@keyframes gleam-orbit { to { --gleam-angle: 360deg; } }
+@keyframes gleam-shimmer { to { rotate: 360deg; } }
+@keyframes gleam-breathe { 50% { scale: 1.15; } }
+@media (prefers-reduced-motion: no-preference) {
+  .gleam {
+    transition: --gleam-arc var(--ease), --gleam-offset var(--ease),
+      box-shadow .28s, translate .16s, scale .16s, opacity .2s;
+    animation: gleam-orbit var(--sweep) linear infinite;
+  }
+  .gleam::after {
+    animation: gleam-shimmer var(--sweep) linear infinite, gleam-breathe 4.5s ease-in-out infinite;
+    transition: opacity .3s;
+  }
+  .gleam:where(:hover, :focus-visible, .gleam-field:focus-within)::after {
+    opacity: calc(var(--sheen) + .12);
+  }
+  :is(button, a).gleam:active:not(:disabled, [aria-disabled="true"]) {
+    translate: 0 1px;
+    scale: .975;
+  }
+  .gleam:where(.gleam-icon, .gleam-field):not(:hover, :focus-visible, .gleam-field:focus-within),
+  .gleam:where(.gleam-icon, .gleam-field):not(:hover, :focus-visible, .gleam-field:focus-within)::after,
+  .gleam:disabled:not([aria-busy="true"]),
+  .gleam:disabled:not([aria-busy="true"])::after,
+  .signature-intro ~ #portfolio .gleam,
+  .signature-intro ~ #portfolio .gleam::after {
+    animation-play-state: paused;
+  }
+}
+@media (forced-colors: active) {
+  .gleam { border-color: ButtonText; }
+  .gleam[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .gleam::before, .gleam::after { display: none; }
+}

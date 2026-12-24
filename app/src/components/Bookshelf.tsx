@@ -10,8 +10,6 @@ import {
   type Transition,
 } from "motion/react";
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useState,
@@ -21,6 +19,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { ActionLabel, useAction } from "./ActionFeedback";
 import { binding, BookPlate, type ShelfProject } from "./BookPlate";
 import type { BookOrigin } from "./ProjectBookReader";
 import { shelfLayout, shelfMetrics } from "./shelf-layout";
@@ -28,7 +27,7 @@ import "./bookshelf.css";
 
 // The reader is only needed once a book is opened, so it loads on demand.
 const loadReader = () => import("./ProjectBookReader");
-const ProjectBookReader = lazy(loadReader);
+const warmReader = () => void loadReader().catch(() => {});
 
 // Adapted from the supplied Bookshelf. All interactions are silent.
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
@@ -199,11 +198,16 @@ export default function Bookshelf({ projects, searching = false }: Props) {
   const latest = useRef({ books, openIndex, openId });
   latest.current = { books, openIndex, openId };
   // The project reader: the book that lifts off the shelf and opens to its pages.
+  const details = useAction();
   const [reader, setReader] = useState<{
+    View: typeof import("./ProjectBookReader").default;
     book: BookshelfBook;
     origin: BookOrigin;
   } | null>(null);
   const closeReader = useCallback(() => setReader(null), []);
+  // Ignore a late module load if the visitor has switched books.
+  const resetDetails = details.reset;
+  useEffect(() => resetDetails(), [openId, resetDetails]);
   // Portals open after hydration, so the server markup and the first client render agree.
   useEffect(() => setMounted(true), []);
 
@@ -221,7 +225,7 @@ export default function Bookshelf({ projects, searching = false }: Props) {
   // Turn to the next book after ten seconds in view. Only a real user action or an open-book change restarts
   // the wait, and the timer only runs while the shelf is on screen.
   useEffect(() => {
-    if (!inView || reduce || projects.length < 2 || reader) return;
+    if (!inView || reduce || projects.length < 2 || reader || details.pending) return;
     const timer = window.setTimeout(() => {
       if (drag.current?.dragging) return;
       const { books: list, openIndex: idx, openId: cur } = latest.current;
@@ -230,7 +234,7 @@ export default function Bookshelf({ projects, searching = false }: Props) {
       setActive(list[next].id);
     }, 10000);
     return () => window.clearTimeout(timer);
-  }, [inView, reduce, projects.length, interact, openId, reader]);
+  }, [inView, reduce, projects.length, interact, openId, reader, details.pending]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     swallowClick.current = false;
@@ -395,7 +399,10 @@ export default function Bookshelf({ projects, searching = false }: Props) {
                   buttonsRef.current[i] = el;
                 }}
                 onToggle={() => setOpen(book.id)}
-                onDetails={(origin) => setReader({ book, origin })}
+                detailsState={details.state}
+                onDetails={(origin) => void details.run(loadReader, ({ default: View }) => {
+                  setReader({ View, book, origin });
+                })}
                 onHover={(over) => {
                   setHoverId((id) =>
                     over ? book.id : id === book.id ? null : id,
@@ -411,22 +418,20 @@ export default function Bookshelf({ projects, searching = false }: Props) {
       </div>
       {mounted &&
         createPortal(
-          <Suspense fallback={null}>
-            <AnimatePresence>
-              {reader && (
-                <ProjectBookReader
-                  key={reader.book.id}
-                  project={reader.book}
-                  volume={reader.book.volume}
-                  color={reader.book.color}
-                  textColor={reader.book.textColor}
-                  origin={reader.origin}
-                  reduce={reduce}
-                  onClose={closeReader}
-                />
-              )}
-            </AnimatePresence>
-          </Suspense>,
+          <AnimatePresence>
+            {reader && (
+              <reader.View
+                key={reader.book.id}
+                project={reader.book}
+                volume={reader.book.volume}
+                color={reader.book.color}
+                textColor={reader.book.textColor}
+                origin={reader.origin}
+                reduce={reduce}
+                onClose={closeReader}
+              />
+            )}
+          </AnimatePresence>,
           document.body,
         )}
     </div>
@@ -447,6 +452,7 @@ function Book({
   height,
   cover,
   onDetails,
+  detailsState,
   onFocus,
   buttonRef,
   onToggle,
@@ -466,6 +472,7 @@ function Book({
   height: number;
   cover: number;
   onDetails: (origin: BookOrigin) => void;
+  detailsState: ReturnType<typeof useAction>["state"];
   onFocus: () => void;
   buttonRef: (el: HTMLButtonElement | null) => void;
   onToggle: () => void;
@@ -673,6 +680,7 @@ function Book({
             <span className="book-links">
               {book.githubLink && (
                 <a
+                  className="gleam"
                   href={book.githubLink}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -682,6 +690,7 @@ function Book({
               )}
               {book.liveLink && (
                 <a
+                  className="gleam"
                   href={book.liveLink}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -692,12 +701,18 @@ function Book({
             </span>
             <button
               type="button"
+              className="gleam gleam-solid"
+              disabled={detailsState === "pending"}
+              aria-busy={detailsState === "pending"}
+              data-state={detailsState}
               aria-haspopup="dialog"
               onClick={requestDetails}
-              onPointerEnter={() => void loadReader()}
-              onFocus={() => void loadReader()}
+              onPointerEnter={warmReader}
+              onFocus={warmReader}
             >
-              More details
+              <ActionLabel state={detailsState} pending="Opening…" success="Opened" retry="Retry opening">
+                More details
+              </ActionLabel>
             </button>
           </motion.span>
         )}
