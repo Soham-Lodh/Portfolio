@@ -99,6 +99,29 @@ async function verifyEmail(page, section) {
   assert(!await dialog.isVisible());
 }
 
+async function verifyExperience(page) {
+  const cards = page.locator("#experience .role-card");
+  const roles = cards.locator("section");
+  assert(await cards.evaluateAll(nodes => nodes.length > 0 && nodes.every(card =>
+    card.querySelector("h3") && card.querySelector("section") && !card.querySelector(":scope > ul")
+  )), "Organizations should group roles without shared bullet lists");
+  assert(await roles.evaluateAll(nodes => nodes.every(role =>
+    role.querySelector("h4") && role.querySelector("p") && role.querySelector("ul:not([aria-label]) li")
+  )), "Each role needs a heading, dates and its own responsibilities");
+
+  const checkRole = async (title, work, otherWork) => {
+    const role = roles.filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+    const text = await role.innerText();
+    assert.match(text, work, title);
+    assert.doesNotMatch(text, otherWork, title);
+  };
+  await checkRole("Lead of Web Development", /mentor/i, /quiz|voting/i);
+  await checkRole("Member – Web Development", /leaderboards/i, /mentor/i);
+  await checkRole("Member of Tech Team", /Apps Script/, /awareness campaigns/i);
+  await checkRole("Student Volunteer", /community service/i, /Apps Script|RBAC/);
+  await checkRole("Open Source Contributor", /OAuth/, /recruitment/i);
+}
+
 async function verifyActions(page) {
   const icons = page.locator("a.gleam-icon, .contact-link .gleam-icon");
   assert.equal(await icons.count(), 11, "Hero, contact and footer social links");
@@ -285,8 +308,12 @@ try {
 
   const warm = await load({ reducedMotion: "reduce", hasTouch: true });
   await warm.page.waitForSelector(".signature-intro", { state: "detached" });
+  await verifyExperience(warm.page);
+  console.log("Passed experience grouping and role assignments");
   for (const [width, height] of [[320,568], [390,844], [844,390], [768,1024], [1024,768], [1440,900], [1920,1080]]) {
     await warm.page.setViewportSize({ width, height });
+    assert(await warm.page.locator("#experience .role-card").evaluateAll(cards =>
+      cards.every(card => card.scrollWidth <= card.clientWidth)), "Experience card overflow at " + width);
     await verifySearch(warm.page, "projects", term, "[data-project-book]", matches.length);
     await verifySearch(warm.page, "certifications", "postman", ".certificate-results li", 1);
     await verifyEmail(warm.page, "#contact");

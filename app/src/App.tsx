@@ -17,6 +17,7 @@ import SkillSection from "./components/Skills";
 import { contactAPI, type Project } from "./api";
 import Projects from "./components/Projects";
 import Experience from "./components/Experience";
+import { EXPERIENCE } from "./data/experience";
 import Education from "./components/Education";
 import "../index.css";
 import "./components/gleam.css";
@@ -27,7 +28,6 @@ import LoadingScreen from "./components/LoadingScreen";
 import Certifications from "./components/Certifications";
 import {
   NAV_LINKS,
-  EXPERIENCE,
   EDUCATION,
   CONTACT_LINKS,
   SOCIAL_LINKS,

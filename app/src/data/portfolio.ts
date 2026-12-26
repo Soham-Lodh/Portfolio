@@ -3,20 +3,6 @@ export interface NavLink {
   href: string;
 }
 
-export interface ExperienceRole {
-  role: string;
-  period: string;
-}
-
-export interface ExperienceItem {
-  company: string;
-  location: string;
-  roles: ExperienceRole[];
-  /** One shared brief for every role in the organization. */
-  brief: string[];
-  tech: string[];
-}
-
 export interface EducationItem {
   institution: string;
   degree: string;
@@ -47,51 +33,6 @@ export const NAV_LINKS: NavLink[] = [
   { label: "Education", href: "#education" },
   { label: "Certifications", href: "#certifications" },
   { label: "Contact", href: "#contact" },
-];
-
-export const EXPERIENCE: ExperienceItem[] = [
-  {
-    company: "Coding Ninjas KIIT Chapter",
-    location: "Bhubaneswar, India",
-    roles: [
-      { role: "Member – Web Development", period: "Aug 2025 – Sep 2026" },
-      { role: "Lead of Web Development", period: "Sep 2026 – Present" },
-    ],
-    brief: [
-      "Led and guided the web development team across multiple projects and technical events, fostering collaboration, ownership, and effective teamwork",
-      "Mentored junior developers through hands-on guidance, technical discussions, and problem-solving, accelerating their learning and project development",
-      "Collaborated with team members to build and deliver an event management platform with live voting and leaderboards, a secure quiz platform, and a role-based project management system",
-      "Coordinated project planning, task delegation, and technical execution while encouraging knowledge sharing, innovation, and collective growth",
-    ],
-    tech: ["Next.js", "Hono", "Prisma", "MongoDB", "TypeScript", "NextAuth"],
-  },
-  {
-    company: "National Service Scheme (NSS)",
-    location: "Bhubaneswar, India",
-    roles: [
-      { role: "Student Volunteer", period: "Sep 2025 – Present" },
-      { role: "Member of Tech Team", period: "Jul 2026 – Present" },
-    ],
-    brief: [
-      "Actively participated in social welfare events, awareness campaigns, and community service drives, contributing to societal betterment and community development",
-      "Collaborated with fellow volunteers in organizing and executing social initiatives, fostering teamwork and collective responsibility",
-      "Contributed to developing a role-based access control (RBAC) system for efficient domain, member, and event management",
-      "Developed an automated, queue-based mass mailing system using Google Apps Script, enabling scheduled bulk email delivery",
-      "Designed the recruitment website and implemented a large-scale recruitment platform with robust security mechanisms, structured candidate evaluation, and a point-based scoring system",
-    ],
-    tech: ["Google Apps Script", "RBAC", "Web Development", "Email Automation"],
-  },
-  {
-    company: "GirlScript Summer of Code",
-    location: "Remote",
-    roles: [{ role: "Open Source Contributor", period: "Jul 2025 – Oct 2025" }],
-    brief: [
-      "Engineered secure authentication modules integrating OTP login, JWT sessions, Google OAuth, and password recovery workflows using React and Express",
-      "Diagnosed and resolved production-level issues; contributed backend improvements adopted into the main codebase",
-      "Collaborated with distributed contributors using Git branching workflows and pull request reviews",
-    ],
-    tech: ["React", "Express", "JWT", "OAuth", "Git"],
-  },
 ];
 
 export const EDUCATION: EducationItem[] = [
