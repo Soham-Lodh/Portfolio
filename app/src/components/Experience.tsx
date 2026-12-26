@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { motion } from "motion/react";
 import SpotlightCard from "./SpotlightCard";
-import type { ExperienceItem } from "../data/portfolio";
+import type { ExperienceItem, ExperienceRole } from "../data/experience";
 
 /**
  * Glowing dot that rides the rail at the vertical centre of the screen and
@@ -87,6 +87,37 @@ const TimelineDot = ({ trackRef }: { trackRef: RefObject<HTMLDivElement | null> 
   );
 };
 
+function RoleDetails({ role }: { role: ExperienceRole }) {
+  return (
+    <section className="mt-5 border-t border-charcoal pt-5">
+      <h4 className="text-2xl font-semibold leading-tight text-accent">{role.title}</h4>
+      <p className="mt-1.5 flex items-center gap-2 font-mono text-xs tracking-wide text-palladium">
+        {role.end === null && (
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-infrared" />
+        )}
+        {role.start} – {role.end ?? "Present"}
+      </p>
+      <ul className="mt-3 list-disc space-y-2 pl-4 text-base leading-relaxed text-palladium marker:text-silver">
+        {role.highlights.map((point) => (
+          <li key={point} className="pl-1">{point}</li>
+        ))}
+      </ul>
+      {role.skills.length > 0 && (
+        <ul aria-label={`Skills for ${role.title}`} className="mt-4 flex flex-wrap gap-2">
+          {role.skills.map((skill) => (
+            <li
+              key={skill}
+              className="rounded-md border border-silver/10 bg-elevated px-2 py-0.5 text-xs text-palladium"
+            >
+              {skill}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /**
  * Vertical timeline with a rail that fills as the section scrolls past.
  * The progress write happens in a single rAF frame and only touches one
@@ -170,8 +201,8 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
       </motion.h2>
 
       <p className="mb-14 max-w-2xl text-sm leading-relaxed text-silver md:text-base">
-        Building products with teams that ship — from open-source programs to
-        full-stack platforms.
+        I lead the web development team at Coding Ninjas KIIT and build tools
+        for NSS volunteers.
       </p>
 
       <div ref={trackRef} className="relative mt-4">
@@ -190,7 +221,6 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
 
         <div className="space-y-8 md:space-y-12">
           {items.map((experience, index) => {
-            const isCurrent = experience.roles.some((role) => /present/i.test(role.period));
             const onRight = index % 2 === 1;
 
             return (
@@ -203,55 +233,13 @@ const Experience = ({ items }: { items: ExperienceItem[] }) => {
                     reveal
                     className={`role-card ${onRight ? "from-right" : ""}`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-base font-semibold text-accent">
-                      <span>{experience.company}</span>
-                      {isCurrent && (
-                        <span className="text-[10px] uppercase tracking-[0.16em]">
-                          Current
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-2 text-sm text-silver">
-                      {experience.location}
-                    </div>
-                    <ul className="mt-4 space-y-2 border-t border-charcoal/90 pt-4">
-                      {experience.roles.map((role) => (
-                        <li
-                          key={`${role.role}-${role.period}`}
-                          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
-                        >
-                          <h3 className="card-heading">{role.role}</h3>
-                          <span className="shrink-0 font-mono text-xs tracking-wide text-silver">
-                            {role.period}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    <ul className="mt-5 space-y-3">
-                      {experience.brief.map((bullet) => (
-                        <li
-                          key={bullet}
-                          className="flex gap-3 text-base leading-relaxed text-silver"
-                        >
-                          <span
-                            className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-accent/70"
-                            aria-hidden="true"
-                          />
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {experience.tech.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-md border border-silver/10 bg-elevated px-2 py-0.5 text-xs text-silver"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                    <header>
+                      <h3 className="card-heading">{experience.company}</h3>
+                      <p className="mt-1.5 text-sm text-silver">{experience.location}</p>
+                    </header>
+                    {experience.roles.map((role) => (
+                      <RoleDetails key={`${role.title}-${role.start}`} role={role} />
+                    ))}
                   </SpotlightCard>
                 </div>
               </div>
