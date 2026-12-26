@@ -59,7 +59,7 @@ export const EXPERIENCE: ExperienceItem[] = [
         skills: ["Google Apps Script", "RBAC", "Web Development", "Email Automation"],
       },
       {
-        title: "Student Volunteer",
+        title: "General Volunteer",
         start: "Sep 2025",
         end: null,
         highlights: [
