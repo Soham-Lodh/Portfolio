@@ -87,6 +87,12 @@ export const CERTIFICATIONS: CertificationItem[] = [
     year: "Oct 2026",
     url: "/cert-kbc-hackathon.webp",
   },
+  {
+    name:"1st Postion at HolOCron: The Hackathon",
+    issuer: "AlgoZenith KIIT in collaboration with Kodewreck",
+    year: "Dec 2026",
+    url: "/cert-holocron-hackathon.webp",
+  }
 ];
 
 export const EMAIL_ADDRESS = "sohamlodh06@gmail.com";
